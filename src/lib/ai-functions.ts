@@ -173,6 +173,7 @@ export async function extractKeywords(input: {
 
 export type CvReviewResult = {
   success: boolean;
+  reviewId?: string | null;
   review: {
     reviewer: { name: string; title: string; experience: string };
     scores: {

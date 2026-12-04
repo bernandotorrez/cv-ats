@@ -216,8 +216,19 @@ function ListCard({
   );
 }
 
+const LEVEL_LABEL: Record<string, string> = {
+  fresh_grad: "Fresh Graduate",
+  junior: "Junior",
+  mid: "Mid-Level",
+  senior: "Senior",
+  executive: "Executive",
+};
+
 export function ReviewSummary({ review }: { review: ReviewData }) {
   const { scores, hrVerdict, industryBenchmark } = review;
+  const levelLabel = industryBenchmark?.level
+    ? LEVEL_LABEL[industryBenchmark.level.toLowerCase()] ?? industryBenchmark.level
+    : "";
   const tone = scoreTone(scores.overall);
   const breakdown = [
     { label: "Kesan pertama", value: scores.firstImpression },
@@ -260,11 +271,9 @@ export function ReviewSummary({ review }: { review: ReviewData }) {
                   <TrendingUp aria-hidden="true" className="h-3.5 w-3.5" />
                   Benchmark industri
                 </p>
-                {(industryBenchmark.level || industryBenchmark.percentile) && (
+                {(levelLabel || industryBenchmark.percentile) && (
                   <p className="mt-1 font-bold">
-                    {[industryBenchmark.level, industryBenchmark.percentile]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    {[levelLabel, industryBenchmark.percentile].filter(Boolean).join(" · ")}
                   </p>
                 )}
                 {industryBenchmark.comparison && (

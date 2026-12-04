@@ -40,7 +40,7 @@ export function fenced(tag: string, content: string): string {
   return `<${tag}>\n${content}\n</${tag}>`;
 }
 
-function guardrails(lang: CvUiLang): string {
+export function guardrails(lang: CvUiLang): string {
   return `BATASAN (TIDAK BOLEH DILANGGAR):
 1. Hanya bantu topik CV, surat lamaran, wawancara, karier, dan pengembangan profesional. Tolak permintaan di luar topik itu.
 2. Tolak topik politik, agama, SARA, konten dewasa, dan aktivitas ilegal.

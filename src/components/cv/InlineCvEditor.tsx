@@ -25,7 +25,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { CvData, TemplateId } from "@/lib/cv-types";
+import type { CvData, CvUiLang, TemplateId } from "@/lib/cv-types";
 import { CvPreview } from "./CvPreview";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -43,9 +43,10 @@ interface Suggestion {
 export interface InlineCvEditorProps {
   cvData: CvData;
   templateId: TemplateId;
+  language?: CvUiLang;
   suggestions: Suggestion[];
-  onApplySuggestion: (index: number, newText: string) => void;
-  onApplyAll: () => void;
+  onApplySuggestion: (index: number, newText: string) => boolean | Promise<boolean>;
+  onApplyAll: () => number | Promise<number> | void;
   onSave: () => void;
 }
 
@@ -125,10 +126,22 @@ function injectHighlight(
   while ((n = walker.nextNode())) nodes.push(n as Text);
 
   const fullText = nodes.map((n) => n.textContent ?? "").join("");
-  const pos = fullText.toLowerCase().indexOf(needle.toLowerCase());
+  const candidates = [needle, needle.replace(/^\s*[-•*▪●–—]\s+/, "").trim()].filter(
+    (c, i, arr) => c.length >= 4 && arr.indexOf(c) === i,
+  );
+  let matchedNeedle = "";
+  let pos = -1;
+  for (const candidate of candidates) {
+    const idxFound = fullText.toLowerCase().indexOf(candidate.toLowerCase());
+    if (idxFound !== -1) {
+      pos = idxFound;
+      matchedNeedle = candidate;
+      break;
+    }
+  }
   if (pos === -1) return;
 
-  const end = pos + needle.length;
+  const end = pos + matchedNeedle.length;
   const style = HIGHLIGHT_STYLE[priority];
 
   type Seg = { node: Text; start: number; end: number };
@@ -219,6 +232,7 @@ type EditorView = "highlight" | "list" | "original";
 export function InlineCvEditor({
   cvData,
   templateId,
+  language = "id",
   suggestions,
   onApplySuggestion,
   onApplyAll,
@@ -237,6 +251,14 @@ export function InlineCvEditor({
   const rightWrapperRef = useRef<HTMLDivElement>(null);
   const panelsRef = useRef<HTMLDivElement>(null);
   const zoomLevel = zoomMode === "fit" ? fitZoom : zoomMode;
+
+  // Reset applied state when switching to a different review or history item
+  useEffect(() => {
+    setAppliedIndices(new Set());
+    setActiveIdx(null);
+    setEditingIndex(null);
+    setEditText("");
+  }, [suggestions]);
 
   // Hitung zoom yang membuat CV pas selebar panel yang tampil.
   useEffect(() => {
@@ -270,11 +292,13 @@ export function InlineCvEditor({
   }, []);
 
   const handleAccept = useCallback(
-    (index: number) => {
+    async (index: number) => {
       const text = editingIndex === index ? editText : suggestions[index].suggested;
-      onApplySuggestion(index, text);
-      setAppliedIndices((prev) => new Set([...prev, index]));
-      closeModal();
+      const ok = await onApplySuggestion(index, text);
+      if (ok !== false) {
+        setAppliedIndices((prev) => new Set([...prev, index]));
+        closeModal();
+      }
     },
     [closeModal, editText, editingIndex, onApplySuggestion, suggestions],
   );
@@ -287,10 +311,12 @@ export function InlineCvEditor({
     [suggestions],
   );
 
-  const handleAcceptAll = useCallback(() => {
-    onApplyAll();
-    setAppliedIndices(new Set(suggestions.map((_, i) => i)));
-    closeModal();
+  const handleAcceptAll = useCallback(async () => {
+    const applied = await onApplyAll();
+    if (applied === undefined || applied > 0) {
+      setAppliedIndices(new Set(suggestions.map((_, i) => i)));
+      closeModal();
+    }
   }, [closeModal, onApplyAll, suggestions]);
 
   const handleZoomIn = () => {
@@ -488,7 +514,7 @@ export function InlineCvEditor({
           <div className="min-h-0 flex-1 overflow-auto bg-gray-100/70">
             <div className="p-4">
               <div className="mx-auto w-fit" style={zoomStyle}>
-                <CvPreview data={cvData} template={templateId} scale={1} />
+                <CvPreview data={cvData} template={templateId} language={language} scale={1} />
               </div>
             </div>
           </div>
@@ -664,7 +690,7 @@ export function InlineCvEditor({
             <div className="min-h-0 flex-1 overflow-auto bg-gray-100/70">
               <div className="p-4">
                 <div ref={rightWrapperRef} className="mx-auto w-fit" style={zoomStyle}>
-                  <CvPreview data={cvData} template={templateId} scale={1} />
+                  <CvPreview data={cvData} template={templateId} language={language} scale={1} />
                 </div>
               </div>
             </div>

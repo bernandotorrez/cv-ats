@@ -12,10 +12,13 @@ interface Props {
 
 const DEFAULT_SECTION_ORDER = [
   { id: "personal", label: "Profil & Kontak" },
-  { id: "education", label: "Pendidikan" },
   { id: "experience", label: "Pengalaman Kerja" },
+  { id: "internship", label: "Riwayat Magang" },
+  { id: "organization", label: "Riwayat Organisasi" },
+  { id: "education", label: "Pendidikan" },
   { id: "skills", label: "Keahlian" },
   { id: "languages", label: "Bahasa" },
+  { id: "certificate", label: "Sertifikat" },
 ] as const;
 
 export function BaliTemplate({ data, showHeader = true, sectionOrder, language = "id" }: Props) {

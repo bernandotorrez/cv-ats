@@ -408,7 +408,7 @@ export function BogorTemplate({ data, showHeader = true, sectionOrder, language 
                       <h4
                         style={{ margin: 0, fontSize: "10.5pt", fontWeight: 700, color: textColor }}
                       >
-                        {(org as any).organization}
+                        {org.name || (org as any).organization}
                       </h4>
                       <span style={{ fontSize: "9pt", color: textColor, fontWeight: 700 }}>
                         {(org as any).location}

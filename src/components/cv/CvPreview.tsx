@@ -47,7 +47,18 @@ function formatCvDescriptions(data: CvData): CvData {
   };
   return {
     ...data,
-    experiences: (data?.experiences || []).map((e) => ({ ...e, description: normalizeDesc(e?.description) })),
+    experiences: (data?.experiences || []).map((e) => ({
+      ...e,
+      description: normalizeDesc(e?.description),
+    })),
+    internships: (data?.internships || []).map((e) => ({
+      ...e,
+      description: normalizeDesc(e?.description),
+    })),
+    organizations: (data?.organizations || []).map((e) => ({
+      ...e,
+      description: normalizeDesc(e?.description),
+    })),
     educations: (data?.educations || []).map((e) => ({
       ...e,
       description: e?.description ? normalizeDesc(e.description) : e?.description,

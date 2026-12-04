@@ -51,10 +51,6 @@ interface DbError {
   message: string;
 }
 
-interface CvReviewInsertTable {
-  insert: (value: unknown) => Promise<{ error: DbError | null }>;
-}
-
 interface CvReviewScoreRow {
   cv_id: string | null;
   overall_score: number;
@@ -84,9 +80,6 @@ interface CvRow {
 }
 
 type ReviewSource = "existing" | "upload";
-
-const cvReviews = () =>
-  (supabase.from as unknown as (table: string) => CvReviewInsertTable)("cv_reviews");
 
 const cvReviewsSelect = () =>
   (supabase.from as unknown as (table: string) => CvReviewSelectTable)("cv_reviews");
@@ -263,24 +256,7 @@ function CvReviewUploadPage() {
         resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
       );
 
-      if (user?.id) {
-        const { error } = await cvReviews().insert({
-          user_id: user.id,
-          cv_id: null,
-          target_role: targetRole || null,
-          job_description: jobDescription.trim() || null,
-          overall_score: response.review.scores.overall,
-          scores: response.review.scores,
-          strengths: response.review.strengths,
-          weaknesses: response.review.weaknesses,
-          suggestions: response.review.suggestions,
-          industry_benchmark: response.review.industryBenchmark,
-          hr_verdict: response.review.hrVerdict,
-          quick_wins: response.review.quickWins,
-        });
-        if (error) console.warn("[Review Save] Gagal menyimpan history:", error);
-      }
-
+      // Edge function ai-cv-review-upload sudah menyimpan hasil review ke cv_reviews
       toast.success("Review CV berhasil!");
     } catch (error: unknown) {
       toast.error(toErrorMessage(error));

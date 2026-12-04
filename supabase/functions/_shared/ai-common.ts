@@ -30,6 +30,8 @@ export interface AiCompletionOptions {
   jsonMode?: boolean;
   /** System prompt yang dipakai: default (tugas CV), chat (panel chat bebas), guided (panduan JSON). */
   persona?: AiPersona;
+  /** Override system prompt secara langsung (dipakai mis. oleh HR CV Review agar persona tidak bentrok). */
+  systemPrompt?: string;
 }
 
 // ─── Constants ─────────────────────────────────────────────────────
@@ -214,11 +216,12 @@ export async function aiComplete(
     maxTokens = 2048,
     jsonMode = false,
     persona = "default",
+    systemPrompt: customSystemPrompt,
   } = options;
 
   if (!AI_API_KEY) throw new Error("AI_API_KEY tidak dikonfigurasi.");
 
-  const systemPrompt = getPersonaPrompt(persona, language);
+  const systemPrompt = customSystemPrompt ?? getPersonaPrompt(persona, language);
 
   const body: Record<string, unknown> = {
     model,

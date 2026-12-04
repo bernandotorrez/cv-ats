@@ -14,7 +14,7 @@ import { reviewCv, type CvReviewResult } from "@/lib/ai-functions";
 import { CvPreview } from "@/components/cv/CvPreview";
 import { CvScannerAnimation } from "@/components/cv/CvScannerAnimation";
 import { InlineCvEditor } from "@/components/cv/InlineCvEditor";
-import { type CvData, type TemplateId, emptyCv } from "@/lib/cv-types";
+import { type CvData, type CvUiLang, type TemplateId, emptyCv } from "@/lib/cv-types";
 import { cn } from "@/lib/utils";
 import {
   ArrowLeft,
@@ -57,11 +57,33 @@ interface ReviewHistory {
   created_at: string;
 }
 
+interface RawStoredScores {
+  overall?: number;
+  firstImpression?: number;
+  first_impression?: number;
+  format?: number;
+  content?: number;
+  achievement?: number;
+  presentation?: number;
+}
+
+interface RawStoredSuggestion {
+  priority?: "high" | "medium" | "low";
+  category?: string;
+  current?: string;
+  currentText?: string;
+  suggested?: string;
+  suggestedText?: string;
+  impact?: string;
+  targetSection?: string;
+  bulletIndex?: number | null;
+}
+
 interface ReviewRow extends ReviewHistory {
-  scores: CvReviewResult["review"]["scores"] | null;
+  scores: RawStoredScores | null;
   strengths: string[] | null;
   weaknesses: string[] | null;
-  suggestions: CvReviewResult["review"]["suggestions"] | null;
+  suggestions: RawStoredSuggestion[] | null;
   industry_benchmark: CvReviewResult["review"]["industryBenchmark"] | null;
   hr_verdict: CvReviewResult["review"]["hrVerdict"] | null;
   quick_wins: string[] | null;
@@ -74,20 +96,146 @@ interface SelectQuery<T> {
   then: Promise<{ data: T | null; error: DbError | null }>["then"];
 }
 
-interface InsertTable {
-  insert: (value: unknown) => Promise<{ error: DbError | null }>;
-}
-
 interface CvReviewsTable {
   select: <T>(columns: string) => SelectQuery<T>;
-  insert: (value: unknown) => Promise<{ error: DbError | null }>;
 }
 
 const cvReviews = () =>
   (supabase.from as unknown as (table: string) => CvReviewsTable)("cv_reviews");
 
-const insertCvReviews = () =>
-  (supabase.from as unknown as (table: string) => InsertTable)("cv_reviews");
+type ReviewSuggestion = CvReviewResult["review"]["suggestions"][number];
+
+function replaceBulletPoint(
+  description: string,
+  bulletIdx: number,
+  newBulletText: string,
+): string {
+  const lines = description.split("\n");
+  let nonEmptyCount = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (trimmed !== "") {
+      if (nonEmptyCount === bulletIdx) {
+        const bulletMatch = trimmed.match(/^([\-•*\d]+\.?\s*)/);
+        const prefix = bulletMatch ? bulletMatch[1] : "";
+        let cleanNewText = newBulletText.replace(/^\s*\[Bullet\s*\d+\]\s*/i, "").trim();
+        const newBulletMatch = cleanNewText.match(/^([\-•*\d]+\.?\s*)/);
+        if (newBulletMatch) {
+          cleanNewText = cleanNewText.substring(newBulletMatch[1].length);
+        }
+        lines[i] = prefix + cleanNewText;
+        break;
+      }
+      nonEmptyCount++;
+    }
+  }
+  return lines.join("\n");
+}
+
+function applySuggestionToCvData(
+  updatedCvData: CvData,
+  suggestion: ReviewSuggestion,
+  newText: string,
+): boolean {
+  const cleanNewText = newText.replace(/^\s*\[Bullet\s*\d+\]\s*/i, "").trim();
+  const currentText = (suggestion.current || "").replace(/^\s*\[Bullet\s*\d+\]\s*/i, "").trim();
+  const strippedCurrent = currentText.replace(/^\s*[-•*▪●–—]\s+/, "").trim();
+  const targetSection = (suggestion.targetSection || "").trim();
+  const bulletIndex = suggestion.bulletIndex;
+
+  // 1. Apply directly via validated targetSection path
+  if (targetSection) {
+    const match = targetSection.match(/^(\w+)\[(\d+)\]\.(\w+)$/);
+    if (match) {
+      const [, arrayName, indexStr, field] = match;
+      const idx = parseInt(indexStr, 10);
+      const list = (updatedCvData as unknown as Record<string, Array<Record<string, unknown>>>)[
+        arrayName
+      ];
+      if (Array.isArray(list) && list[idx]) {
+        if (bulletIndex !== null && bulletIndex !== undefined && field === "description") {
+          list[idx][field] = replaceBulletPoint(
+            String(list[idx][field] || ""),
+            bulletIndex,
+            cleanNewText,
+          );
+        } else {
+          list[idx][field] = cleanNewText;
+        }
+        return true;
+      }
+    } else if (targetSection === "personal.headline") {
+      updatedCvData.personal.headline = cleanNewText;
+      return true;
+    } else if (targetSection === "personal.summary") {
+      updatedCvData.personal.summary = cleanNewText;
+      return true;
+    }
+  }
+
+  // 2. Fallback: exact text match across all supported CV sections
+  const needles = [currentText, strippedCurrent].filter(
+    (s, i, arr) => s.length >= 5 && arr.indexOf(s) === i,
+  );
+
+  const tryReplaceInText = (source: string): string | null => {
+    for (const needle of needles) {
+      if (source.toLowerCase().includes(needle.toLowerCase())) {
+        const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return source.replace(new RegExp(escaped, "i"), cleanNewText);
+      }
+    }
+    return null;
+  };
+
+  if (needles.length > 0) {
+    const nextSummary = tryReplaceInText(updatedCvData.personal.summary || "");
+    if (nextSummary !== null) {
+      updatedCvData.personal.summary = nextSummary;
+      return true;
+    }
+
+    const nextHeadline = tryReplaceInText(updatedCvData.personal.headline || "");
+    if (nextHeadline !== null) {
+      updatedCvData.personal.headline = nextHeadline;
+      return true;
+    }
+
+    for (const sectionKey of ["experiences", "internships", "organizations", "educations"] as const) {
+      const items = updatedCvData[sectionKey] || [];
+      for (let i = 0; i < items.length; i++) {
+        const desc = items[i].description || "";
+        if (!desc) continue;
+
+        if (sectionKey !== "educations" && bulletIndex !== null && bulletIndex !== undefined) {
+          if (needles.some((n) => desc.toLowerCase().includes(n.toLowerCase()))) {
+            items[i].description = replaceBulletPoint(desc, bulletIndex, cleanNewText);
+            return true;
+          }
+        }
+
+        const nextDesc = tryReplaceInText(desc);
+        if (nextDesc !== null) {
+          items[i].description = nextDesc;
+          return true;
+        }
+      }
+    }
+  }
+
+  // 3. Safe category-only fallback ONLY for headline or summary (never blindly overwrite unrelated fields)
+  const categoryLower = (suggestion.category || "").toLowerCase();
+  if (categoryLower === "headline" || categoryLower.includes("judul")) {
+    updatedCvData.personal.headline = cleanNewText;
+    return true;
+  }
+  if (categoryLower === "summary" || categoryLower.includes("ringkasan")) {
+    updatedCvData.personal.summary = cleanNewText;
+    return true;
+  }
+
+  return false;
+}
 
 type ReviewPhase = "input" | "scanning" | "result";
 
@@ -98,6 +246,7 @@ function CvReviewPage() {
   const [phase, setPhase] = useState<ReviewPhase>("input");
   const [cvData, setCvData] = useState<CvData>(emptyCv);
   const [cvTitle, setCvTitle] = useState("");
+  const [cvLanguage, setCvLanguage] = useState<CvUiLang>("id");
   const [templateId, setTemplateId] = useState<TemplateId>("jakarta");
   const [jobDescription, setJobDescription] = useState("");
   const [targetRole, setTargetRole] = useState("");
@@ -148,6 +297,7 @@ function CvReviewPage() {
       if (!active) return;
       setCvTitle(row.title);
       setTemplateId(row.template_id as TemplateId);
+      setCvLanguage(((row as unknown as { language?: string }).language === "en" ? "en" : "id") as CvUiLang);
       const nextCvData = { ...emptyCv, ...(row.data as unknown as CvData) };
       setCvData(nextCvData);
       setTargetRole(nextCvData.personal.headline || "");
@@ -169,13 +319,24 @@ function CvReviewPage() {
       return;
     }
 
+    const normalizedSuggestions: ReviewSuggestion[] = (data.suggestions ?? []).map((s) => ({
+      priority: s.priority === "high" || s.priority === "low" ? s.priority : "medium",
+      category: s.category || "content",
+      current: s.current || s.currentText || "",
+      suggested: s.suggested || s.suggestedText || "",
+      impact: s.impact || "",
+      targetSection: s.targetSection || "",
+      bulletIndex: s.bulletIndex !== undefined ? s.bulletIndex : null,
+    }));
+
     const restored: CvReviewResult = {
       success: true,
+      reviewId: data.id,
       review: {
-        reviewer: { name: "Hira AI", title: "AI HR Reviewer", experience: "20+ tahun" },
+        reviewer: { name: "Hira AI", title: "Senior HR Recruitment Consultant", experience: "20+ tahun" },
         scores: {
           overall: data.overall_score,
-          firstImpression: data.scores?.firstImpression ?? 0,
+          firstImpression: data.scores?.firstImpression ?? data.scores?.first_impression ?? 0,
           format: data.scores?.format ?? 0,
           content: data.scores?.content ?? 0,
           achievement: data.scores?.achievement ?? 0,
@@ -183,7 +344,7 @@ function CvReviewPage() {
         },
         strengths: data.strengths ?? [],
         weaknesses: data.weaknesses ?? [],
-        suggestions: data.suggestions ?? [],
+        suggestions: normalizedSuggestions,
         industryBenchmark: data.industry_benchmark ?? {
           level: "",
           comparison: "",
@@ -203,30 +364,6 @@ function CvReviewPage() {
     toast.success("Menampilkan review sebelumnya");
   };
 
-  const saveReviewResult = async (response: CvReviewResult) => {
-    if (!user?.id) return;
-    const { error } = await insertCvReviews().insert({
-      user_id: user.id,
-      cv_id: cvId,
-      target_role: targetRole || null,
-      job_description: jobDescription.trim() || null,
-      overall_score: response.review.scores.overall,
-      scores: response.review.scores,
-      strengths: response.review.strengths,
-      weaknesses: response.review.weaknesses,
-      suggestions: response.review.suggestions,
-      industry_benchmark: response.review.industryBenchmark,
-      hr_verdict: response.review.hrVerdict,
-      quick_wins: response.review.quickWins,
-    });
-
-    if (error) {
-      console.warn("[Review Save] Gagal menyimpan history:", error);
-    } else {
-      await loadHistory();
-    }
-  };
-
   const handleReview = async () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
     setPhase("scanning");
@@ -240,6 +377,7 @@ function CvReviewPage() {
           cvData: cvData as unknown as Record<string, unknown>,
           targetRole: targetRole || undefined,
           jobDescription: jobDescription.trim() || undefined,
+          language: cvLanguage,
         },
       });
 
@@ -248,8 +386,10 @@ function CvReviewPage() {
 
       window.scrollTo({ top: 0, behavior: "smooth" });
       setResult(response);
+      setSelectedHistoryId(response.reviewId ?? null);
       setPhase("result");
-      await saveReviewResult(response);
+      // Edge function sudah menyimpan hasil ke cv_reviews — cukup muat ulang riwayat
+      await loadHistory();
       toast.success("Review CV berhasil!");
     } catch (error: unknown) {
       setPhase("input");
@@ -265,350 +405,57 @@ function CvReviewPage() {
   const handleApplySuggestion = useCallback(
     async (index: number, newText: string) => {
       const suggestion = suggestions[index];
-      if (!suggestion) return;
+      if (!suggestion) return false;
 
-      const updatedCvData = JSON.parse(JSON.stringify(cvData));
-      const categoryLower = suggestion.category.toLowerCase();
-      const currentText = suggestion.current?.trim() || "";
-      const targetSection = suggestion.targetSection || "";
-      const bulletIndex = suggestion.bulletIndex;
-      let applied = false;
-
-      const replaceBulletPoint = (
-        description: string,
-        bulletIdx: number,
-        newBulletText: string,
-      ): string => {
-        const lines = description.split("\n");
-        let nonEmptyCount = 0;
-        for (let i = 0; i < lines.length; i++) {
-          const trimmed = lines[i].trim();
-          if (trimmed !== "") {
-            if (nonEmptyCount === bulletIdx) {
-              const bulletMatch = trimmed.match(/^([\-•*\d]+\.?\s*)/);
-              const prefix = bulletMatch ? bulletMatch[1] : "";
-              let cleanNewText = newBulletText;
-              const newBulletMatch = newBulletText.match(/^([\-•*\d]+\.?\s*)/);
-              if (newBulletMatch) {
-                cleanNewText = newBulletText.substring(newBulletMatch[1].length);
-              }
-              lines[i] = prefix + cleanNewText;
-              break;
-            }
-            nonEmptyCount++;
-          }
-        }
-        return lines.join("\n");
-      };
-
-      const setValueByPath = (
-        obj: any,
-        path: string,
-        value: string,
-        bulletIdx?: number | null,
-      ): boolean => {
-        try {
-          const match = path.match(/^(\w+)\[(\d+)\]\.(\w+)$/);
-          if (match) {
-            const [, arrayName, indexStr, field] = match;
-            const idx = parseInt(indexStr);
-            if (obj[arrayName] && obj[arrayName][idx]) {
-              if (bulletIdx !== null && bulletIdx !== undefined && field === "description") {
-                obj[arrayName][idx][field] = replaceBulletPoint(
-                  obj[arrayName][idx][field] || "",
-                  bulletIdx,
-                  value,
-                );
-              } else {
-                obj[arrayName][idx][field] = value;
-              }
-              return true;
-            }
-          } else if (path.includes(".")) {
-            const parts = path.split(".");
-            let current = obj;
-            for (let i = 0; i < parts.length - 1; i++) {
-              current = current[parts[i]];
-              if (!current) return false;
-            }
-            current[parts[parts.length - 1]] = value;
-            return true;
-          }
-          return false;
-        } catch {
-          return false;
-        }
-      };
-
-      if (targetSection && !applied) {
-        applied = setValueByPath(updatedCvData, targetSection, newText, bulletIndex);
-      }
-
-      if (!applied && currentText && currentText.length > 10) {
-        const searchIn = (text: string) => text?.toLowerCase().includes(currentText.toLowerCase());
-        const doReplace = (text: string) => {
-          const escaped = currentText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          return text.replace(new RegExp(escaped, "gi"), newText);
-        };
-
-        if (!applied && searchIn(updatedCvData.personal.summary || "")) {
-          updatedCvData.personal.summary = doReplace(updatedCvData.personal.summary);
-          applied = true;
-        }
-
-        if (!applied) {
-          for (let i = 0; i < updatedCvData.experiences.length; i++) {
-            const desc = updatedCvData.experiences[i].description || "";
-            if (searchIn(desc)) {
-              if (bulletIndex !== null && bulletIndex !== undefined) {
-                updatedCvData.experiences[i].description = replaceBulletPoint(
-                  desc,
-                  bulletIndex,
-                  newText,
-                );
-              } else {
-                updatedCvData.experiences[i].description = doReplace(desc);
-              }
-              applied = true;
-              break;
-            }
-          }
-        }
-
-        if (!applied && searchIn(updatedCvData.personal.headline || "")) {
-          updatedCvData.personal.headline = doReplace(updatedCvData.personal.headline);
-          applied = true;
-        }
-      }
+      const updatedCvData = JSON.parse(JSON.stringify(cvData)) as CvData;
+      const applied = applySuggestionToCvData(updatedCvData, suggestion, newText);
 
       if (!applied) {
-        const isSummary =
-          categoryLower.includes("summary") ||
-          categoryLower.includes("ringkasan") ||
-          categoryLower.includes("content");
-        const isExperience =
-          categoryLower.includes("experience") ||
-          categoryLower.includes("pengalaman") ||
-          categoryLower.includes("achievement");
-        const isHeadline = categoryLower.includes("headline") || categoryLower.includes("judul");
-
-        if (isSummary) {
-          updatedCvData.personal.summary = newText;
-          applied = true;
-        } else if (isHeadline) {
-          updatedCvData.personal.headline = newText;
-          applied = true;
-        } else if (isExperience && updatedCvData.experiences.length > 0) {
-          if (currentText) {
-            for (let i = 0; i < updatedCvData.experiences.length; i++) {
-              const exp = updatedCvData.experiences[i];
-              if (exp.company && currentText.includes(exp.company)) {
-                if (bulletIndex !== null && bulletIndex !== undefined) {
-                  updatedCvData.experiences[i].description = replaceBulletPoint(
-                    exp.description || "",
-                    bulletIndex,
-                    newText,
-                  );
-                } else {
-                  updatedCvData.experiences[i].description = newText;
-                }
-                applied = true;
-                break;
-              }
-            }
-          }
-          if (!applied) {
-            if (bulletIndex !== null && bulletIndex !== undefined) {
-              updatedCvData.experiences[0].description = replaceBulletPoint(
-                updatedCvData.experiences[0].description || "",
-                bulletIndex,
-                newText,
-              );
-            } else {
-              updatedCvData.experiences[0].description = newText;
-            }
-            applied = true;
-          }
-        } else {
-          updatedCvData.personal.summary = newText;
-          applied = true;
-        }
+        toast.info(
+          "Bagian target tidak ditemukan otomatis di CV. Silakan salin teks saran dan edit lewat tombol Buka editor.",
+        );
+        return false;
       }
 
       setCvData(updatedCvData);
 
       try {
-        await supabase.from("cvs").update({ data: updatedCvData }).eq("id", cvId);
+        await supabase.from("cvs").update({ data: updatedCvData as any }).eq("id", cvId);
       } catch (err) {
         console.warn("Gagal menyimpan ke database:", err);
       }
 
-      if (applied) {
-        toast.success(`Saran berhasil diterapkan!`);
-      }
+      toast.success("Saran berhasil diterapkan!");
+      return true;
     },
     [cvData, cvId, suggestions],
   );
 
   const handleApplyAllSuggestions = useCallback(async () => {
-    const updatedCvData = JSON.parse(JSON.stringify(cvData));
+    const updatedCvData = JSON.parse(JSON.stringify(cvData)) as CvData;
     let appliedCount = 0;
 
-    const replaceBulletPoint = (
-      description: string,
-      bulletIdx: number,
-      newBulletText: string,
-    ): string => {
-      const lines = description.split("\n");
-      let nonEmptyCount = 0;
-      for (let i = 0; i < lines.length; i++) {
-        const trimmed = lines[i].trim();
-        if (trimmed !== "") {
-          if (nonEmptyCount === bulletIdx) {
-            const bulletMatch = trimmed.match(/^([\-•*\d]+\.?\s*)/);
-            const prefix = bulletMatch ? bulletMatch[1] : "";
-            let cleanNewText = newBulletText;
-            const newBulletMatch = newBulletText.match(/^([\-•*\d]+\.?\s*)/);
-            if (newBulletMatch) {
-              cleanNewText = newBulletText.substring(newBulletMatch[1].length);
-            }
-            lines[i] = prefix + cleanNewText;
-            break;
-          }
-          nonEmptyCount++;
-        }
-      }
-      return lines.join("\n");
-    };
-
-    const setValueByPath = (
-      obj: any,
-      path: string,
-      value: string,
-      bulletIdx?: number | null,
-    ): boolean => {
-      try {
-        const match = path.match(/^(\w+)\[(\d+)\]\.(\w+)$/);
-        if (match) {
-          const [, arrayName, indexStr, field] = match;
-          const idx = parseInt(indexStr);
-          if (obj[arrayName] && obj[arrayName][idx]) {
-            if (bulletIdx !== null && bulletIdx !== undefined && field === "description") {
-              obj[arrayName][idx][field] = replaceBulletPoint(
-                obj[arrayName][idx][field] || "",
-                bulletIdx,
-                value,
-              );
-            } else {
-              obj[arrayName][idx][field] = value;
-            }
-            return true;
-          }
-        } else if (path.includes(".")) {
-          const parts = path.split(".");
-          let current = obj;
-          for (let i = 0; i < parts.length - 1; i++) {
-            current = current[parts[i]];
-            if (!current) return false;
-          }
-          current[parts[parts.length - 1]] = value;
-          return true;
-        }
-        return false;
-      } catch {
-        return false;
-      }
-    };
-
     suggestions.forEach((suggestion) => {
-      const categoryLower = suggestion.category.toLowerCase();
-      const currentText = suggestion.current?.trim() || "";
-      const targetSection = suggestion.targetSection || "";
-      const bulletIndex = suggestion.bulletIndex;
-      let applied = false;
-
-      if (targetSection) {
-        applied = setValueByPath(updatedCvData, targetSection, suggestion.suggested, bulletIndex);
+      if (applySuggestionToCvData(updatedCvData, suggestion, suggestion.suggested)) {
+        appliedCount++;
       }
-
-      if (!applied && currentText && currentText.length > 10) {
-        const searchIn = (text: string) => text?.toLowerCase().includes(currentText.toLowerCase());
-        const doReplace = (text: string) => {
-          const escaped = currentText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          return text.replace(new RegExp(escaped, "gi"), suggestion.suggested);
-        };
-
-        if (searchIn(updatedCvData.personal.summary || "")) {
-          updatedCvData.personal.summary = doReplace(updatedCvData.personal.summary);
-          applied = true;
-        }
-
-        if (!applied) {
-          for (let i = 0; i < updatedCvData.experiences.length; i++) {
-            const desc = updatedCvData.experiences[i].description || "";
-            if (searchIn(desc)) {
-              if (bulletIndex !== null && bulletIndex !== undefined) {
-                updatedCvData.experiences[i].description = replaceBulletPoint(
-                  desc,
-                  bulletIndex,
-                  suggestion.suggested,
-                );
-              } else {
-                updatedCvData.experiences[i].description = doReplace(desc);
-              }
-              applied = true;
-              break;
-            }
-          }
-        }
-      }
-
-      if (!applied) {
-        const isSummary =
-          categoryLower.includes("summary") ||
-          categoryLower.includes("ringkasan") ||
-          categoryLower.includes("content");
-        const isExperience =
-          categoryLower.includes("experience") ||
-          categoryLower.includes("pengalaman") ||
-          categoryLower.includes("achievement");
-        const isHeadline = categoryLower.includes("headline") || categoryLower.includes("judul");
-
-        if (isSummary) {
-          updatedCvData.personal.summary = suggestion.suggested;
-          applied = true;
-        } else if (isHeadline) {
-          updatedCvData.personal.headline = suggestion.suggested;
-          applied = true;
-        } else if (isExperience && updatedCvData.experiences.length > 0) {
-          if (bulletIndex !== null && bulletIndex !== undefined) {
-            updatedCvData.experiences[0].description = replaceBulletPoint(
-              updatedCvData.experiences[0].description || "",
-              bulletIndex,
-              suggestion.suggested,
-            );
-          } else {
-            updatedCvData.experiences[0].description = suggestion.suggested;
-          }
-          applied = true;
-        } else {
-          updatedCvData.personal.summary = suggestion.suggested;
-          applied = true;
-        }
-      }
-
-      if (applied) appliedCount++;
     });
+
+    if (appliedCount === 0) {
+      toast.info("Belum ada saran yang dapat diterapkan otomatis. Silakan edit langsung di editor.");
+      return 0;
+    }
 
     setCvData(updatedCvData);
 
     try {
-      await supabase.from("cvs").update({ data: updatedCvData }).eq("id", cvId);
+      await supabase.from("cvs").update({ data: updatedCvData as any }).eq("id", cvId);
     } catch (err) {
       console.warn("Gagal menyimpan ke database:", err);
     }
 
     toast.success(`${appliedCount} saran berhasil diterapkan!`);
+    return appliedCount;
   }, [cvData, cvId, suggestions]);
 
   const handleSaveAndReturn = useCallback(() => {
@@ -897,6 +744,7 @@ function CvReviewPage() {
                 <InlineCvEditor
                   cvData={cvData}
                   templateId={templateId}
+                  language={cvLanguage}
                   suggestions={suggestions}
                   onApplySuggestion={handleApplySuggestion}
                   onApplyAll={handleApplyAllSuggestions}

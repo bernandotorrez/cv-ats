@@ -30,11 +30,41 @@ async function extractPdfText(
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i);
     const content = await page.getTextContent();
-    const pageText = content.items
-      .map((item) => ("str" in item ? item.str : ""))
-      .join(" ")
-      .replace(/\s+/g, " ")
-      .trim();
+    const lines: string[] = [];
+    let currentLine = "";
+    let lastY: number | null = null;
+
+    for (const item of content.items) {
+      if (!("str" in item)) continue;
+      const text = item.str;
+      const y = Array.isArray(item.transform) ? Number(item.transform[5]) : null;
+      const hasEOL = "hasEOL" in item && Boolean(item.hasEOL);
+
+      const yChanged = lastY !== null && y !== null && Math.abs(y - lastY) > 3;
+      if (yChanged && currentLine.trim()) {
+        lines.push(currentLine.replace(/[ \t]+/g, " ").trim());
+        currentLine = "";
+      }
+
+      if (text) {
+        currentLine += currentLine && !currentLine.endsWith(" ") && !text.startsWith(" ")
+          ? ` ${text}`
+          : text;
+      }
+
+      if (hasEOL && currentLine.trim()) {
+        lines.push(currentLine.replace(/[ \t]+/g, " ").trim());
+        currentLine = "";
+      }
+
+      if (y !== null && text.trim()) lastY = y;
+    }
+
+    if (currentLine.trim()) {
+      lines.push(currentLine.replace(/[ \t]+/g, " ").trim());
+    }
+
+    const pageText = lines.join("\n").trim();
     if (pageText) pages.push(pageText);
   }
 
