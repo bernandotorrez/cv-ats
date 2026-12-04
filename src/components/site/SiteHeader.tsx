@@ -75,7 +75,7 @@ const isActivePath = (pathname: string, to: string) =>
   pathname === to || pathname.startsWith(`${to}/`);
 
 const desktopLinkClass =
-  "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-sm font-semibold transition-colors xl:px-3";
+  "inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-2 text-[13px] font-semibold transition-colors xl:gap-1.5 xl:px-2.5 xl:text-sm";
 const desktopIdle = "text-gray-700 hover:bg-gray-100 hover:text-gray-900";
 const desktopActive = "bg-green-50 text-green-800";
 
@@ -158,7 +158,7 @@ export function SiteHeader() {
           <div className="h-full w-full animate-indeterminate-loading bg-green-700" />
         </div>
       )}
-      <div className="container-page flex h-16 items-center justify-between gap-4">
+      <div className="container-page flex h-16 items-center justify-between gap-2 xl:gap-3">
         <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="CV Pintar — Beranda">
           <img
             src="/apple-touch-icon.png"
@@ -167,14 +167,14 @@ export function SiteHeader() {
             height={36}
             className="h-9 w-9 rounded-full object-contain"
           />
-          <span className="flex items-center gap-1 font-display text-lg font-extrabold text-gray-900">
+          <span className="flex items-center gap-1 whitespace-nowrap font-display text-lg font-extrabold text-gray-900">
             <span className="text-green-700">CV</span>
             <span>PINTAR</span>
           </span>
         </Link>
 
         {/* Desktop nav */}
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-0.5 lg:flex xl:gap-1">
+        <nav aria-label="Navigasi utama" className="hidden min-w-0 items-center gap-0.5 lg:flex">
           {nav.map((item) => (
             <Link
               key={item.to}
@@ -228,7 +228,7 @@ export function SiteHeader() {
         </nav>
 
         {/* Desktop actions */}
-        <div className="hidden shrink-0 items-center gap-2 lg:flex">
+        <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
           {user ? (
             <>
               {admin && (
@@ -236,10 +236,10 @@ export function SiteHeader() {
                   to="/admin"
                   aria-label="Admin"
                   title="Admin"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
+                  className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
                 >
-                  <ShieldCheck aria-hidden="true" className="h-4 w-4" />
-                  <span className="hidden xl:inline">Admin</span>
+                  <ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  <span className="hidden 2xl:inline">Admin</span>
                 </Link>
               )}
               <button
@@ -247,16 +247,16 @@ export function SiteHeader() {
                 onClick={() => signOut()}
                 aria-label="Keluar"
                 title="Keluar"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
+                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
               >
-                <LogOut aria-hidden="true" className="h-4 w-4" />
-                <span className="hidden xl:inline">Keluar</span>
+                <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />
+                <span className="hidden 2xl:inline">Keluar</span>
               </button>
               <Link
                 to="/dashboard"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-green-700 px-5 text-sm font-bold text-white shadow-md shadow-green-700/20 transition-colors hover:bg-green-800"
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-green-700 px-4 text-sm font-bold text-white shadow-md shadow-green-700/20 transition-colors hover:bg-green-800"
               >
-                <LayoutDashboard aria-hidden="true" className="h-4 w-4" /> Dashboard
+                <LayoutDashboard aria-hidden="true" className="h-4 w-4 shrink-0" /> Dashboard
               </Link>
             </>
           ) : (
@@ -264,13 +264,13 @@ export function SiteHeader() {
               <Link
                 to="/login"
                 search={{ redirect: "/dashboard" }}
-                className="inline-flex h-10 items-center rounded-full px-3.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
+                className="inline-flex h-9 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
               >
                 Masuk
               </Link>
               <Link
                 to="/register"
-                className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-green-700 px-5 text-sm font-bold text-white shadow-md shadow-green-700/20 transition-colors hover:bg-green-800"
+                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-green-700 px-4 text-sm font-bold text-white shadow-md shadow-green-700/20 transition-colors hover:bg-green-800"
               >
                 Daftar Gratis
                 <ArrowRight aria-hidden="true" className="hidden h-4 w-4 xl:block" />

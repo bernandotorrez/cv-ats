@@ -462,7 +462,7 @@ function FormasiSscasnPage() {
       if (merged.sort !== "kuota_desc") nextSearch.sort = merged.sort;
       if (merged.page > 1) nextSearch.page = merged.page;
 
-      void navigate({ search: nextSearch, replace: true });
+      void navigate({ search: nextSearch, replace: true, resetScroll: false });
     },
     [filters, navigate],
   );
@@ -471,6 +471,7 @@ function FormasiSscasnPage() {
     void navigate({
       search: filters.event ? { event: filters.event } : {},
       replace: true,
+      resetScroll: false,
     });
   }, [filters.event, navigate]);
 
