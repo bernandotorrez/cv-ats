@@ -34,6 +34,7 @@ const nav: NavItem[] = [
   { to: "/template", label: "Template" },
   { to: "/lowongan", label: "Lowongan" },
   { to: "/tryout-cpns", label: "Tryout CPNS", badge: "2026" },
+  { to: "/formasi-sscasn", label: "Formasi SSCASN" },
   { to: "/harga", label: "Harga" },
 ];
 
@@ -74,7 +75,7 @@ const isActivePath = (pathname: string, to: string) =>
   pathname === to || pathname.startsWith(`${to}/`);
 
 const desktopLinkClass =
-  "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-semibold transition-colors xl:px-3.5";
+  "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-sm font-semibold transition-colors xl:px-3";
 const desktopIdle = "text-gray-700 hover:bg-gray-100 hover:text-gray-900";
 const desktopActive = "bg-green-50 text-green-800";
 

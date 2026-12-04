@@ -15,6 +15,8 @@ const COLUMNS: Array<{ title: string; links: FooterLink[] }> = [
       { to: "/fitur", label: "Fitur" },
       { to: "/template", label: "Template" },
       { to: "/lowongan", label: "Lowongan Pekerjaan" },
+      { to: "/formasi-sscasn", label: "Formasi SSCASN" },
+      { to: "/tryout-cpns", label: "Tryout CPNS" },
       { to: "/private-coaching", label: "Private Mentoring" },
       { to: "/harga", label: "Harga" },
     ],

@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as FiturRouteImport } from './routes/fitur'
+import { Route as FormasiSscasnRouteImport } from './routes/formasi-sscasn'
 import { Route as HargaRouteImport } from './routes/harga'
 import { Route as KebijakanPrivasiRouteImport } from './routes/kebijakan-privasi'
 import { Route as KontakRouteImport } from './routes/kontak'
@@ -77,6 +78,9 @@ import { Route as AuthenticatedToolsIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedTryoutExamIdRouteImport } from './routes/_authenticated/tryout.$examId'
 import { Route as AuthenticatedTryoutBeliRouteImport } from './routes/_authenticated/tryout.beli'
 import { Route as AuthenticatedTryoutLeaderboardRouteImport } from './routes/_authenticated/tryout.leaderboard'
+import { Route as ApiSscasnDetailRouteImport } from './routes/api/sscasn.detail'
+import { Route as ApiSscasnFormasiRouteImport } from './routes/api/sscasn.formasi'
+import { Route as ApiSscasnOptionsRouteImport } from './routes/api/sscasn.options'
 import { Route as AuthenticatedToolsCoverLetterCvIdRouteImport } from './routes/_authenticated/tools.cover-letter.$cvId'
 import { Route as AuthenticatedToolsKeywordCvIdRouteImport } from './routes/_authenticated/tools.keyword.$cvId'
 import { Route as AuthenticatedToolsTailorCvIdRouteImport } from './routes/_authenticated/tools.tailor.$cvId'
@@ -105,6 +109,11 @@ const ChangelogRoute = ChangelogRouteImport.update({
 const FiturRoute = FiturRouteImport.update({
   id: '/fitur',
   path: '/fitur',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FormasiSscasnRoute = FormasiSscasnRouteImport.update({
+  id: '/formasi-sscasn',
+  path: '/formasi-sscasn',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HargaRoute = HargaRouteImport.update({
@@ -433,6 +442,21 @@ const AuthenticatedTryoutLeaderboardRoute =
     path: '/leaderboard',
     getParentRoute: () => AuthenticatedTryoutRoute,
   } as any)
+const ApiSscasnDetailRoute = ApiSscasnDetailRouteImport.update({
+  id: '/api/sscasn/detail',
+  path: '/api/sscasn/detail',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSscasnFormasiRoute = ApiSscasnFormasiRouteImport.update({
+  id: '/api/sscasn/formasi',
+  path: '/api/sscasn/formasi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSscasnOptionsRoute = ApiSscasnOptionsRouteImport.update({
+  id: '/api/sscasn/options',
+  path: '/api/sscasn/options',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedToolsCoverLetterCvIdRoute =
   AuthenticatedToolsCoverLetterCvIdRouteImport.update({
     id: '/tools/cover-letter/$cvId',
@@ -469,6 +493,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRouteWithChildren
   '/changelog': typeof ChangelogRoute
   '/fitur': typeof FiturRoute
+  '/formasi-sscasn': typeof FormasiSscasnRoute
   '/harga': typeof HargaRoute
   '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/kontak': typeof KontakRoute
@@ -527,6 +552,9 @@ export interface FileRoutesByFullPath {
   '/tryout/$examId': typeof AuthenticatedTryoutExamIdRouteWithChildren
   '/tryout/beli': typeof AuthenticatedTryoutBeliRoute
   '/tryout/leaderboard': typeof AuthenticatedTryoutLeaderboardRoute
+  '/api/sscasn/detail': typeof ApiSscasnDetailRoute
+  '/api/sscasn/formasi': typeof ApiSscasnFormasiRoute
+  '/api/sscasn/options': typeof ApiSscasnOptionsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/cv-review/': typeof AuthenticatedCvReviewIndexRoute
   '/cv/': typeof AuthenticatedCvIndexRoute
@@ -543,6 +571,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogRouteWithChildren
   '/changelog': typeof ChangelogRoute
   '/fitur': typeof FiturRoute
+  '/formasi-sscasn': typeof FormasiSscasnRoute
   '/harga': typeof HargaRoute
   '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/kontak': typeof KontakRoute
@@ -600,6 +629,9 @@ export interface FileRoutesByTo {
   '/tryout/$examId': typeof AuthenticatedTryoutExamIdRouteWithChildren
   '/tryout/beli': typeof AuthenticatedTryoutBeliRoute
   '/tryout/leaderboard': typeof AuthenticatedTryoutLeaderboardRoute
+  '/api/sscasn/detail': typeof ApiSscasnDetailRoute
+  '/api/sscasn/formasi': typeof ApiSscasnFormasiRoute
+  '/api/sscasn/options': typeof ApiSscasnOptionsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/cv-review': typeof AuthenticatedCvReviewIndexRoute
   '/cv': typeof AuthenticatedCvIndexRoute
@@ -618,6 +650,7 @@ export interface FileRoutesById {
   '/blog': typeof BlogRouteWithChildren
   '/changelog': typeof ChangelogRoute
   '/fitur': typeof FiturRoute
+  '/formasi-sscasn': typeof FormasiSscasnRoute
   '/harga': typeof HargaRoute
   '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/kontak': typeof KontakRoute
@@ -676,6 +709,9 @@ export interface FileRoutesById {
   '/_authenticated/tryout/$examId': typeof AuthenticatedTryoutExamIdRouteWithChildren
   '/_authenticated/tryout/beli': typeof AuthenticatedTryoutBeliRoute
   '/_authenticated/tryout/leaderboard': typeof AuthenticatedTryoutLeaderboardRoute
+  '/api/sscasn/detail': typeof ApiSscasnDetailRoute
+  '/api/sscasn/formasi': typeof ApiSscasnFormasiRoute
+  '/api/sscasn/options': typeof ApiSscasnOptionsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/cv-review/': typeof AuthenticatedCvReviewIndexRoute
   '/_authenticated/cv/': typeof AuthenticatedCvIndexRoute
@@ -694,6 +730,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/changelog'
     | '/fitur'
+    | '/formasi-sscasn'
     | '/harga'
     | '/kebijakan-privasi'
     | '/kontak'
@@ -752,6 +789,9 @@ export interface FileRouteTypes {
     | '/tryout/$examId'
     | '/tryout/beli'
     | '/tryout/leaderboard'
+    | '/api/sscasn/detail'
+    | '/api/sscasn/formasi'
+    | '/api/sscasn/options'
     | '/admin/'
     | '/cv-review/'
     | '/cv/'
@@ -768,6 +808,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/changelog'
     | '/fitur'
+    | '/formasi-sscasn'
     | '/harga'
     | '/kebijakan-privasi'
     | '/kontak'
@@ -825,6 +866,9 @@ export interface FileRouteTypes {
     | '/tryout/$examId'
     | '/tryout/beli'
     | '/tryout/leaderboard'
+    | '/api/sscasn/detail'
+    | '/api/sscasn/formasi'
+    | '/api/sscasn/options'
     | '/admin'
     | '/cv-review'
     | '/cv'
@@ -842,6 +886,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/changelog'
     | '/fitur'
+    | '/formasi-sscasn'
     | '/harga'
     | '/kebijakan-privasi'
     | '/kontak'
@@ -900,6 +945,9 @@ export interface FileRouteTypes {
     | '/_authenticated/tryout/$examId'
     | '/_authenticated/tryout/beli'
     | '/_authenticated/tryout/leaderboard'
+    | '/api/sscasn/detail'
+    | '/api/sscasn/formasi'
+    | '/api/sscasn/options'
     | '/_authenticated/admin/'
     | '/_authenticated/cv-review/'
     | '/_authenticated/cv/'
@@ -918,6 +966,7 @@ export interface RootRouteChildren {
   BlogRoute: typeof BlogRouteWithChildren
   ChangelogRoute: typeof ChangelogRoute
   FiturRoute: typeof FiturRoute
+  FormasiSscasnRoute: typeof FormasiSscasnRoute
   HargaRoute: typeof HargaRoute
   KebijakanPrivasiRoute: typeof KebijakanPrivasiRoute
   KontakRoute: typeof KontakRoute
@@ -947,6 +996,9 @@ export interface RootRouteChildren {
   ShareTokenRoute: typeof ShareTokenRoute
   SitemapXmlRoute: typeof SitemapXmlRoute
   BelajarSkdIndexRoute: typeof BelajarSkdIndexRoute
+  ApiSscasnDetailRoute: typeof ApiSscasnDetailRoute
+  ApiSscasnFormasiRoute: typeof ApiSscasnFormasiRoute
+  ApiSscasnOptionsRoute: typeof ApiSscasnOptionsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -984,6 +1036,13 @@ declare module '@tanstack/react-router' {
       path: '/fitur'
       fullPath: '/fitur'
       preLoaderRoute: typeof FiturRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/formasi-sscasn': {
+      id: '/formasi-sscasn'
+      path: '/formasi-sscasn'
+      fullPath: '/formasi-sscasn'
+      preLoaderRoute: typeof FormasiSscasnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/harga': {
@@ -1427,6 +1486,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTryoutLeaderboardRouteImport
       parentRoute: typeof AuthenticatedTryoutRoute
     }
+    '/api/sscasn/detail': {
+      id: '/api/sscasn/detail'
+      path: '/api/sscasn/detail'
+      fullPath: '/api/sscasn/detail'
+      preLoaderRoute: typeof ApiSscasnDetailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/sscasn/formasi': {
+      id: '/api/sscasn/formasi'
+      path: '/api/sscasn/formasi'
+      fullPath: '/api/sscasn/formasi'
+      preLoaderRoute: typeof ApiSscasnFormasiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/sscasn/options': {
+      id: '/api/sscasn/options'
+      path: '/api/sscasn/options'
+      fullPath: '/api/sscasn/options'
+      preLoaderRoute: typeof ApiSscasnOptionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/tools/cover-letter/$cvId': {
       id: '/_authenticated/tools/cover-letter/$cvId'
       path: '/tools/cover-letter/$cvId'
@@ -1634,6 +1714,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRoute: BlogRouteWithChildren,
   ChangelogRoute: ChangelogRoute,
   FiturRoute: FiturRoute,
+  FormasiSscasnRoute: FormasiSscasnRoute,
   HargaRoute: HargaRoute,
   KebijakanPrivasiRoute: KebijakanPrivasiRoute,
   KontakRoute: KontakRoute,
@@ -1663,6 +1744,9 @@ const rootRouteChildren: RootRouteChildren = {
   ShareTokenRoute: ShareTokenRoute,
   SitemapXmlRoute: SitemapXmlRoute,
   BelajarSkdIndexRoute: BelajarSkdIndexRoute,
+  ApiSscasnDetailRoute: ApiSscasnDetailRoute,
+  ApiSscasnFormasiRoute: ApiSscasnFormasiRoute,
+  ApiSscasnOptionsRoute: ApiSscasnOptionsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

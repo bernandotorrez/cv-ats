@@ -28,6 +28,7 @@ const staticPaths: {
   { path: "/kebijakan-privasi", priority: "0.4", changefreq: "yearly" },
   { path: "/syarat-ketentuan", priority: "0.4", changefreq: "yearly" },
   { path: "/tryout-cpns", priority: "1.0", changefreq: "weekly" },
+  { path: "/formasi-sscasn", priority: "0.9", changefreq: "weekly" },
   { path: "/belajar-skd", priority: "0.9", changefreq: "weekly" },
 ];
 

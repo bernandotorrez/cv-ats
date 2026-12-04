@@ -300,9 +300,14 @@ const TRACKING_PARAMS = new Set([
   "msclkid",
 ]);
 
+const STRIP_ALL_QUERY_CANONICAL_PATHS = new Set(["/formasi-sscasn"]);
+
 function CanonicalUpdater() {
   const { location } = useRouterState();
   const canonicalUrl = useMemo(() => {
+    if (STRIP_ALL_QUERY_CANONICAL_PATHS.has(location.pathname)) {
+      return SITE_URL + location.pathname;
+    }
     // searchStr = query mentah (string); location.search sudah di-parse (bisa boolean/number).
     const params = new URLSearchParams(location.searchStr);
     for (const key of [...params.keys()]) {
