@@ -26,15 +26,27 @@ import { useAuth } from "@/lib/auth-context";
 import { isAdmin } from "@/lib/admin";
 import { cn } from "@/lib/utils";
 
-type NavItem = { to: string; label: string; badge?: string };
+type NavItem = {
+  to: string;
+  label: string;
+  badge?: string;
+  icon?: LucideIcon;
+  iconClassName?: string;
+};
 type LearnItem = { to: string; label: string; desc: string; icon: LucideIcon };
 
 const nav: NavItem[] = [
   { to: "/fitur", label: "Fitur" },
   { to: "/template", label: "Template" },
   { to: "/lowongan", label: "Lowongan" },
-  { to: "/tryout-cpns", label: "Tryout CPNS", badge: "2026" },
-  { to: "/formasi-sscasn", label: "Formasi SSCASN" },
+  {
+    to: "/tryout-cpns",
+    label: "Tryout CPNS",
+    badge: "2026",
+    icon: Trophy,
+    iconClassName: "text-amber-500",
+  },
+  { to: "/formasi-sscasn", label: "Formasi CPNS", badge: "2026" },
   { to: "/harga", label: "Harga" },
 ];
 
@@ -79,7 +91,7 @@ const desktopLinkClass =
 const desktopIdle = "text-gray-700 hover:bg-gray-100 hover:text-gray-900";
 const desktopActive = "bg-green-50 text-green-800";
 
-function TryoutBadge({ badge }: { badge: string }) {
+function NavBadge({ badge }: { badge: string }) {
   return (
     <span className="rounded-full bg-yellow-300 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-gray-900">
       {badge}
@@ -182,9 +194,11 @@ export function SiteHeader() {
               className={cn(desktopLinkClass, desktopIdle)}
               activeProps={{ className: cn(desktopLinkClass, desktopActive) }}
             >
-              {item.badge && <Trophy aria-hidden="true" className="h-4 w-4 text-amber-500" />}
+              {item.icon && (
+                <item.icon aria-hidden="true" className={cn("h-4 w-4", item.iconClassName)} />
+              )}
               {item.label}
-              {item.badge && <TryoutBadge badge={item.badge} />}
+              {item.badge && <NavBadge badge={item.badge} />}
             </Link>
           ))}
 
@@ -315,11 +329,14 @@ export function SiteHeader() {
                         active ? "bg-green-50 text-green-800" : "text-gray-900 hover:bg-gray-50",
                       )}
                     >
-                      {item.badge && (
-                        <Trophy aria-hidden="true" className="h-4 w-4 text-amber-500" />
+                      {item.icon && (
+                        <item.icon
+                          aria-hidden="true"
+                          className={cn("h-4 w-4", item.iconClassName)}
+                        />
                       )}
                       {item.label}
-                      {item.badge && <TryoutBadge badge={item.badge} />}
+                      {item.badge && <NavBadge badge={item.badge} />}
                     </Link>
                   </li>
                 );
