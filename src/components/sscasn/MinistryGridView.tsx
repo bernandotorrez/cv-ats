@@ -5,6 +5,7 @@ import {
   ChevronRight,
   MapPin,
   ShieldCheck,
+  Send,
   Users,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MinistryLogo } from "./MinistryLogo";
 import { formatSalaryRangeCompact, type SscasnMinistrySummary } from "@/lib/sscasn-types";
+import { formatRatio, getSubmitRasio, RASIO_STATUS_META } from "@/lib/sscasn-rasio";
+import { cn } from "@/lib/utils";
 
 interface MinistryGridViewProps {
   ministries: SscasnMinistrySummary[];
@@ -43,6 +46,7 @@ export function MinistryGridView({
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {ministries.map((ministry) => {
+          const rasio = getSubmitRasio(ministry.id);
           const sharePct = Math.max(
             6,
             Math.min(100, Math.round((ministry.kuotaCount / maxKuota) * 100)),
@@ -117,6 +121,34 @@ export function MinistryGridView({
                     />
                   </div>
                 </div>
+
+                {/* Snapshot Formasi : Submit */}
+                {rasio && rasio.status && (
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-white px-3 py-2 text-xs">
+                    <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-slate-500">
+                      <Send className="h-3.5 w-3.5 shrink-0 text-sky-600" />
+                      <span className="truncate">
+                        <strong className="text-slate-900">
+                          {new Intl.NumberFormat("id-ID").format(rasio.submit)}
+                        </strong>{" "}
+                        submit / {new Intl.NumberFormat("id-ID").format(rasio.formasi)} formasi
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      <span className="font-display font-extrabold text-slate-900">
+                        {formatRatio(rasio.ratio)}
+                      </span>
+                      <span
+                        className={cn(
+                          "rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide ring-1",
+                          RASIO_STATUS_META[rasio.status].className,
+                        )}
+                      >
+                        {RASIO_STATUS_META[rasio.status].label}
+                      </span>
+                    </span>
+                  </div>
+                )}
 
                 {/* Salary & Jenjang */}
                 <div className="space-y-2 text-xs">

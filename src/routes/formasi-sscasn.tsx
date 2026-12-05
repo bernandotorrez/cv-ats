@@ -56,6 +56,7 @@ import { FormasiListView } from "@/components/sscasn/FormasiListView";
 import { JabatanGroupView } from "@/components/sscasn/JabatanGroupView";
 import { MinistryGridView } from "@/components/sscasn/MinistryGridView";
 import { MinistryLogo } from "@/components/sscasn/MinistryLogo";
+import { RasioSubmitTable } from "@/components/sscasn/RasioSubmitTable";
 import {
   SavedFormasiDrawer,
   type SavedFormasiBookmark,
@@ -70,6 +71,7 @@ import {
   type SscasnSortOption,
   type SscasnViewMode,
 } from "@/lib/sscasn-types";
+import { SUBMIT_SNAPSHOT_LABEL } from "@/lib/sscasn-rasio";
 import { cn } from "@/lib/utils";
 
 const BOOKMARKS_STORAGE_KEY = "cvpintar:saved-sscasn-formasi";
@@ -90,6 +92,10 @@ const FORMASI_FAQS = [
   {
     q: "Bagaimana cara mencari formasi berdasarkan jurusan kuliah atau SMA/SMK?",
     a: "Gunakan filter Jenjang Pendidikan lalu ketik jurusan Anda pada kolom Jurusan / Program Studi (misalnya S-1 Teknik Informatika atau D-III Kebidanan). Aktifkan tombol '+Semua Jurusan' agar formasi yang membuka kualifikasi 'Semua Jurusan' pada jenjang yang sama juga ikut tampil.",
+  },
+  {
+    q: "Apa arti rasio Formasi : Submit dan status Sangat Ketat sampai Sangat Longgar?",
+    a: `Rasio menunjukkan berapa peserta yang sudah submit (menyelesaikan pendaftaran) untuk setiap 1 formasi. Contoh 1:22 berarti 1 formasi diperebutkan 22 peserta. Status Sangat Ketat ≥ 1:20, Ketat 1:10–1:19, Sedang 1:3–1:9, Longgar 1:1–1:2, dan Sangat Longgar di bawah 1:1. Angka pelamar dan submit adalah snapshot data BKN (${SUBMIT_SNAPSHOT_LABEL}) dan terus berubah selama masa pendaftaran.`,
   },
   {
     q: "Apakah filter estimasi gaji dan batas usia akurat?",
@@ -537,6 +543,13 @@ function FormasiSscasnPage() {
     });
   };
 
+  const handleSelectMinistryFromRasio = (ministryId: string) => {
+    handleSelectMinistry(ministryId, "jabatan");
+    document
+      .getElementById("hasil-formasi")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleSelectJabatanFromMinistry = (ministryId: string, namaJabatan: string) => {
     updateFilters({
       instansi: [ministryId],
@@ -728,6 +741,9 @@ function FormasiSscasnPage() {
         aria-label="Pencarian dan Daftar Formasi SSCASN"
         className="container-page py-6 sm:py-8 space-y-6"
       >
+        {/* Snapshot Rasio Formasi : Submit per Instansi */}
+        <RasioSubmitTable onSelectMinistry={handleSelectMinistryFromRasio} />
+
         {/* Event Tabs */}
         {events.length > 0 && (
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -823,7 +839,10 @@ function FormasiSscasnPage() {
         )}
 
         {/* View Mode & Sort Toolbar */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          id="hasil-formasi"
+          className="flex scroll-mt-24 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+        >
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
               {(
