@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Banknote, Bookmark, BookmarkCheck, MapPin, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,13 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { MinistryLogo } from "./MinistryLogo";
 import { FormasiDetailPanel } from "./FormasiDetailPanel";
 import {
@@ -30,6 +36,7 @@ interface FormasiListViewProps {
   bookmarkedIds: Set<string>;
   onToggleBookmark: (item: SscasnFormasiItem) => void;
   externalSelected?: { id: string; eventId: string } | null;
+  onClearExternalSelected?: () => void;
 }
 
 function buildPageRange(current: number, total: number): Array<number | "ellipsis"> {
@@ -55,17 +62,50 @@ export function FormasiListView({
   bookmarkedIds,
   onToggleBookmark,
   externalSelected,
+  onClearExternalSelected,
 }: FormasiListViewProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [selectedId, setSelectedId] = useState<string>(items[0]?.id ?? "");
   const [selectedEventId, setSelectedEventId] = useState<string>(items[0]?.event_id ?? "");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : false,
+  );
 
   useEffect(() => {
-    if (externalSelected) {
-      setSelectedId(externalSelected.id);
-      setSelectedEventId(externalSelected.eventId);
-      setMobileOpen(true);
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const syncDesktop = (matches: boolean) => {
+      setIsDesktop(matches);
+      if (matches) {
+        setMobileOpen(false);
+      }
+    };
+    syncDesktop(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => syncDesktop(event.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!externalSelected) return;
+    setSelectedId(externalSelected.id);
+    setSelectedEventId(externalSelected.eventId);
+
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 1024;
+    if (isMobile) {
+      // Tunggu SavedFormasiDrawer selesai menutup sebelum membuka Sheet detail agar Radix tidak bentrok.
+      const timer = window.setTimeout(() => {
+        setMobileOpen(true);
+      }, 180);
+      return () => window.clearTimeout(timer);
     }
+
+    setMobileOpen(false);
+    const rafId = window.requestAnimationFrame(() => {
+      containerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(rafId);
   }, [externalSelected]);
 
   useEffect(() => {
@@ -94,6 +134,7 @@ export function FormasiListView({
   const relatedLokasi = detailData?.relatedLokasi ?? [];
 
   const handleSelectCard = (item: SscasnFormasiItem) => {
+    onClearExternalSelected?.();
     setSelectedId(item.id);
     setSelectedEventId(item.event_id);
     if (typeof window !== "undefined" && window.innerWidth < 1024) {
@@ -102,7 +143,7 @@ export function FormasiListView({
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={containerRef} className="space-y-6 scroll-mt-20">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* Left List */}
         <div className="lg:col-span-5 space-y-3">
@@ -266,6 +307,7 @@ export function FormasiListView({
               isBookmarked={activeDetail ? bookmarkedIds.has(activeDetail.id) : false}
               onToggleBookmark={onToggleBookmark}
               onSelectRelated={(nextId, nextEventId) => {
+                onClearExternalSelected?.();
                 setSelectedId(nextId);
                 setSelectedEventId(nextEventId);
               }}
@@ -275,12 +317,13 @@ export function FormasiListView({
       </div>
 
       {/* Mobile Detail Sheet */}
-      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+      <Sheet open={!isDesktop && mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="bottom" className="h-[90dvh] rounded-t-2xl p-0 flex flex-col lg:hidden">
           <SheetHeader className="border-b border-slate-100 px-4 py-3 text-left shrink-0">
             <SheetTitle className="text-sm font-bold text-slate-900 pr-8 truncate">
               {activeDetail?.nama_jabatan || "Detail Formasi"}
             </SheetTitle>
+            <SheetDescription className="sr-only">Detail lengkap formasi CPNS</SheetDescription>
           </SheetHeader>
           <div className="flex-1 overflow-y-auto p-3">
             <FormasiDetailPanel
@@ -291,6 +334,7 @@ export function FormasiListView({
               isBookmarked={activeDetail ? bookmarkedIds.has(activeDetail.id) : false}
               onToggleBookmark={onToggleBookmark}
               onSelectRelated={(nextId, nextEventId) => {
+                onClearExternalSelected?.();
                 setSelectedId(nextId);
                 setSelectedEventId(nextEventId);
               }}

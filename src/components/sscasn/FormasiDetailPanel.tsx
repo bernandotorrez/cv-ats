@@ -58,6 +58,18 @@ export function FormasiDetailPanel({
     // Keep checklist state per formation id without resetting previously checked formations
   }, [detail?.id]);
 
+  if (!detail && loading) {
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-xs">
+        <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-green-700" />
+        <p className="font-display text-base font-bold text-slate-800">Memuat detail formasi...</p>
+        <p className="mt-1 text-sm text-slate-500">
+          Sedang mengambil kualifikasi jurusan, estimasi gaji, dan persyaratan resmi BKN.
+        </p>
+      </div>
+    );
+  }
+
   if (!detail) {
     return (
       <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-xs">

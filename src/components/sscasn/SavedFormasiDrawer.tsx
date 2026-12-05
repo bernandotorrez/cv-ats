@@ -88,8 +88,8 @@ export function SavedFormasiDrawer({
                     <button
                       type="button"
                       onClick={() => {
-                        onSelectBookmark(item);
                         onOpenChange(false);
+                        onSelectBookmark(item);
                       }}
                       className="text-left text-sm font-bold text-slate-900 hover:text-primary line-clamp-2"
                     >
@@ -126,8 +126,8 @@ export function SavedFormasiDrawer({
                   <button
                     type="button"
                     onClick={() => {
-                      onSelectBookmark(item);
                       onOpenChange(false);
+                      onSelectBookmark(item);
                     }}
                     className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
                   >

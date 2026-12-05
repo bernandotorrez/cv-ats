@@ -437,6 +437,7 @@ function FormasiSscasnPage() {
 
   const updateFilters = useCallback(
     (patch: Partial<SscasnFilterState>, resetPage = true) => {
+      setExternalSelected(null);
       const merged: SscasnFilterState = {
         ...filters,
         ...patch,
@@ -468,6 +469,7 @@ function FormasiSscasnPage() {
   );
 
   const resetAllFilters = useCallback(() => {
+    setExternalSelected(null);
     void navigate({
       search: filters.event ? { event: filters.event } : {},
       replace: true,
@@ -1021,7 +1023,36 @@ function FormasiSscasnPage() {
             </div>
           )
         ) : items.length === 0 ? (
-          <EmptyFormasiState onReset={resetAllFilters} />
+          isFetching ? (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+              <div className="lg:col-span-5 space-y-3">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3"
+                  >
+                    <div className="flex items-start gap-3">
+                      <Skeleton className="h-11 w-11 rounded-xl" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-4 w-3/4" />
+                        <Skeleton className="h-3 w-1/2" />
+                      </div>
+                    </div>
+                    <Skeleton className="h-4 w-full" />
+                  </div>
+                ))}
+              </div>
+              <div className="hidden lg:block lg:col-span-7">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+                  <Skeleton className="h-6 w-2/3" />
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-32 w-full rounded-xl" />
+                </div>
+              </div>
+            </div>
+          ) : (
+            <EmptyFormasiState onReset={resetAllFilters} />
+          )
         ) : (
           <FormasiListView
             items={items}
@@ -1032,6 +1063,7 @@ function FormasiSscasnPage() {
             bookmarkedIds={bookmarkedIds}
             onToggleBookmark={toggleBookmark}
             externalSelected={externalSelected}
+            onClearExternalSelected={() => setExternalSelected(null)}
           />
         )}
       </section>
@@ -1141,11 +1173,12 @@ function FormasiSscasnPage() {
         bookmarks={bookmarks}
         onSelectBookmark={(bm) => {
           setExternalSelected({ id: bm.id, eventId: bm.event_id });
-          updateFilters({
-            event: bm.event_id,
+          const nextSearch: SscasnSearchParams = {
             view: "list",
             jabatan: bm.nama_jabatan,
-          });
+          };
+          if (bm.event_id) nextSearch.event = bm.event_id;
+          void navigate({ search: nextSearch, replace: true, resetScroll: false });
         }}
         onRemoveBookmark={(id) => {
           persistBookmarks(bookmarks.filter((b) => b.id !== id));
