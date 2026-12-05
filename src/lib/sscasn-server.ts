@@ -21,12 +21,14 @@ import {
   type SscasnSortOption,
   type SscasnViewMode,
   cleanWhitespace,
+  isSscasnSortOption,
   normalizeMinistry,
   sanitizePersyaratanHtml,
   splitJenjangList,
   splitLokasiParts,
   splitPendidikanList,
 } from "./sscasn-types";
+import { compareByRasio } from "./sscasn-rasio";
 
 const BKN_API_BASE = "https://api-rekrutmen.bkn.go.id";
 const BKN_HEADERS: Record<string, string> = {
@@ -662,6 +664,12 @@ function aggregateMinistries(rows: IndexedRow[], sort: SscasnSortOption): Sscasn
         return (a.gajiMin ?? Number.MAX_SAFE_INTEGER) - (b.gajiMin ?? Number.MAX_SAFE_INTEGER);
       case "nama_asc":
         return a.name.localeCompare(b.name, "id");
+      case "rasio_asc":
+      case "rasio_desc":
+        return (
+          compareByRasio(a.id, b.id, sort === "rasio_asc" ? "asc" : "desc") ||
+          b.kuotaCount - a.kuotaCount
+        );
       case "kuota_desc":
       default:
         return b.kuotaCount - a.kuotaCount || b.formasiCount - a.formasiCount;
@@ -810,6 +818,12 @@ function buildJabatanGroups(rows: IndexedRow[], sort: SscasnSortOption): SscasnJ
         return (a.gajiMin ?? Number.MAX_SAFE_INTEGER) - (b.gajiMin ?? Number.MAX_SAFE_INTEGER);
       case "nama_asc":
         return a.nama_jabatan.localeCompare(b.nama_jabatan, "id");
+      case "rasio_asc":
+      case "rasio_desc":
+        return (
+          compareByRasio(a.instansiId, b.instansiId, sort === "rasio_asc" ? "asc" : "desc") ||
+          b.kuotaCount - a.kuotaCount
+        );
       case "kuota_desc":
       default:
         return b.kuotaCount - a.kuotaCount || b.formasiCount - a.formasiCount;
@@ -833,6 +847,12 @@ function sortRows(rows: IndexedRow[], sort: SscasnSortOption): IndexedRow[] {
         );
       case "nama_asc":
         return ia.nama_jabatan.localeCompare(ib.nama_jabatan, "id");
+      case "rasio_asc":
+      case "rasio_desc":
+        return (
+          compareByRasio(ia.instansi_id, ib.instansi_id, sort === "rasio_asc" ? "asc" : "desc") ||
+          ib.jumlah - ia.jumlah
+        );
       case "formasi_desc":
       case "kuota_desc":
       default:
@@ -855,13 +875,7 @@ export async function queryFormasi(params: FormasiQueryParams): Promise<SscasnFo
 
   const view: SscasnViewMode =
     params.view === "jabatan" || params.view === "list" ? params.view : "kementerian";
-  const sort: SscasnSortOption =
-    params.sort === "formasi_desc" ||
-    params.sort === "gaji_desc" ||
-    params.sort === "gaji_asc" ||
-    params.sort === "nama_asc"
-      ? params.sort
-      : "kuota_desc";
+  const sort: SscasnSortOption = isSscasnSortOption(params.sort) ? params.sort : "kuota_desc";
 
   // Rows matching everything EXCEPT instansi -> keeps ministry selector counts accurate
   const rowsWithoutInstansiFilter: IndexedRow[] = [];

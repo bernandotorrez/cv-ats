@@ -56,6 +56,7 @@ import { FormasiListView } from "@/components/sscasn/FormasiListView";
 import { JabatanGroupView } from "@/components/sscasn/JabatanGroupView";
 import { MinistryGridView } from "@/components/sscasn/MinistryGridView";
 import { MinistryLogo } from "@/components/sscasn/MinistryLogo";
+import { RasioStatusBadge } from "@/components/sscasn/CompetitionMeter";
 import { RasioSubmitTable } from "@/components/sscasn/RasioSubmitTable";
 import {
   SavedFormasiDrawer,
@@ -63,6 +64,7 @@ import {
 } from "@/components/sscasn/SavedFormasiDrawer";
 import {
   formatSalaryRangeCompact,
+  isSscasnSortOption,
   MINISTRY_REGISTRY,
   type SscasnFilterState,
   type SscasnFormasiItem,
@@ -71,7 +73,12 @@ import {
   type SscasnSortOption,
   type SscasnViewMode,
 } from "@/lib/sscasn-types";
-import { SUBMIT_SNAPSHOT_LABEL } from "@/lib/sscasn-rasio";
+import {
+  formatRatio,
+  getSubmitRasio,
+  hasSubmitData,
+  SUBMIT_SNAPSHOT_LABEL,
+} from "@/lib/sscasn-rasio";
 import { cn } from "@/lib/utils";
 
 const BOOKMARKS_STORAGE_KEY = "cvpintar:saved-sscasn-formasi";
@@ -174,14 +181,7 @@ export const Route = createFileRoute("/formasi-sscasn")({
         ? viewRaw
         : undefined;
     const sortRaw = search.sort;
-    const sort: SscasnSortOption | undefined =
-      sortRaw === "kuota_desc" ||
-      sortRaw === "formasi_desc" ||
-      sortRaw === "gaji_desc" ||
-      sortRaw === "gaji_asc" ||
-      sortRaw === "nama_asc"
-        ? sortRaw
-        : undefined;
+    const sort: SscasnSortOption | undefined = isSscasnSortOption(sortRaw) ? sortRaw : undefined;
     const strRaw = search.str;
     const str: "" | "0" | "1" | undefined = strRaw === "0" || strRaw === "1" ? strRaw : undefined;
     const pageNum = Number(search.page);
@@ -822,6 +822,7 @@ function FormasiSscasnPage() {
                 <p className="mt-0.5 font-display text-base font-bold text-slate-900 truncate">
                   {selectedSingleMinistry.name}
                 </p>
+                <SelectedMinistryRasio ministryId={selectedSingleMinistry.id} />
               </div>
             </div>
 
@@ -922,6 +923,8 @@ function FormasiSscasnPage() {
                 <SelectItem value="gaji_desc">Gaji Tertinggi</SelectItem>
                 <SelectItem value="gaji_asc">Gaji Terendah</SelectItem>
                 <SelectItem value="nama_asc">Nama A–Z</SelectItem>
+                <SelectItem value="rasio_asc">Peluang Terbesar</SelectItem>
+                <SelectItem value="rasio_desc">Persaingan Terketat</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -1209,6 +1212,21 @@ function FormasiSscasnPage() {
         }}
       />
     </div>
+  );
+}
+
+function SelectedMinistryRasio({ ministryId }: { ministryId: string }) {
+  const rasio = getSubmitRasio(ministryId);
+  if (!rasio || !rasio.status || !hasSubmitData(rasio)) return null;
+  return (
+    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
+      <RasioStatusBadge status={rasio.status} size="xs" />
+      <span>
+        Rasio <strong className="text-slate-900">{formatRatio(rasio.ratio)}</strong> ·{" "}
+        {new Intl.NumberFormat("id-ID").format(rasio.submit)} submit dari{" "}
+        {new Intl.NumberFormat("id-ID").format(rasio.pelamar)} pelamar
+      </span>
+    </p>
   );
 }
 

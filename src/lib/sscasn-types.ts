@@ -141,7 +141,22 @@ export type SscasnSortOption =
   | "formasi_desc"
   | "gaji_desc"
   | "gaji_asc"
-  | "nama_asc";
+  | "nama_asc"
+  | "rasio_asc"
+  | "rasio_desc";
+
+export const SSCASN_SORT_OPTIONS: readonly SscasnSortOption[] = [
+  "kuota_desc",
+  "formasi_desc",
+  "gaji_desc",
+  "gaji_asc",
+  "nama_asc",
+  "rasio_asc",
+  "rasio_desc",
+];
+
+export const isSscasnSortOption = (value: unknown): value is SscasnSortOption =>
+  typeof value === "string" && (SSCASN_SORT_OPTIONS as readonly string[]).includes(value);
 
 export interface SscasnFilterState {
   event: string;

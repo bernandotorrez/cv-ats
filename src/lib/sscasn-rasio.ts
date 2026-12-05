@@ -24,6 +24,7 @@ export type SubmitSnapshotRow = {
 export type SubmitRasioRow = SubmitSnapshotRow & {
   /** Jumlah peserta submit per 1 formasi; null bila formasi 0. */
   ratio: number | null;
+  /** null bila formasi 0 atau belum ada pelamar/submit tercatat. */
   status: RasioStatus | null;
   /** Persentase pelamar terdaftar yang sudah submit (0–100); null bila pelamar 0. */
   submitRate: number | null;
@@ -200,34 +201,67 @@ export const SUBMIT_SNAPSHOT_ROWS: SubmitSnapshotRow[] = [
   },
 ];
 
+/**
+ * Warna semantik: merah = persaingan berat, hijau = peluang besar.
+ * `badge` untuk label status, `surface` untuk latar blok, `bar` untuk segmen meter,
+ * `level` 1–5 = jumlah segmen meter yang terisi.
+ */
 export const RASIO_STATUS_META: Record<
   RasioStatus,
-  { label: string; range: string; className: string }
+  {
+    label: string;
+    range: string;
+    level: number;
+    badge: string;
+    surface: string;
+    bar: string;
+    text: string;
+  }
 > = {
   sangat_ketat: {
     label: "Sangat Ketat",
     range: "≥ 1:20",
-    className: "bg-red-600 text-white ring-red-600",
+    level: 5,
+    badge: "bg-red-600 text-white ring-red-600",
+    surface: "border-red-200 bg-red-50/80",
+    bar: "bg-red-500",
+    text: "text-red-700",
   },
   ketat: {
     label: "Ketat",
     range: "1:10–1:19",
-    className: "bg-white text-red-600 ring-red-500",
+    level: 4,
+    badge: "bg-orange-500 text-white ring-orange-500",
+    surface: "border-orange-200 bg-orange-50/80",
+    bar: "bg-orange-500",
+    text: "text-orange-700",
   },
   sedang: {
     label: "Sedang",
     range: "1:3–1:9",
-    className: "bg-amber-400 text-amber-950 ring-amber-400",
+    level: 3,
+    badge: "bg-amber-400 text-amber-950 ring-amber-400",
+    surface: "border-amber-200 bg-amber-50/80",
+    bar: "bg-amber-400",
+    text: "text-amber-700",
   },
   longgar: {
     label: "Longgar",
     range: "1:1–1:2",
-    className: "bg-white text-slate-900 ring-slate-900",
+    level: 2,
+    badge: "bg-emerald-100 text-emerald-800 ring-emerald-300",
+    surface: "border-emerald-200 bg-emerald-50/60",
+    bar: "bg-emerald-400",
+    text: "text-emerald-700",
   },
   sangat_longgar: {
     label: "Sangat Longgar",
     range: "< 1:1",
-    className: "bg-slate-900 text-white ring-slate-900",
+    level: 1,
+    badge: "bg-emerald-600 text-white ring-emerald-600",
+    surface: "border-emerald-200 bg-emerald-50/80",
+    bar: "bg-emerald-500",
+    text: "text-emerald-700",
   },
 };
 
@@ -269,7 +303,8 @@ const toRasioRow = (row: SubmitSnapshotRow): SubmitRasioRow => {
   return {
     ...row,
     ratio,
-    status: ratio == null ? null : classifyRatio(ratio),
+    // Tanpa pelamar & submit (mis. pendaftaran belum dibuka) status belum bisa dinilai.
+    status: ratio == null || (row.pelamar === 0 && row.submit === 0) ? null : classifyRatio(ratio),
     submitRate: row.pelamar > 0 ? (row.submit / row.pelamar) * 100 : null,
   };
 };
@@ -288,7 +323,34 @@ export const SUBMIT_RASIO_TOTAL: SubmitRasioRow = toRasioRow(
   ),
 );
 
+/** Instansi tanpa pelamar & submit tercatat (mis. pendaftaran belum dibuka) belum bisa dinilai. */
+export const hasSubmitData = (row: SubmitRasioRow): boolean =>
+  row.ratio != null && (row.pelamar > 0 || row.submit > 0);
+
 const RASIO_BY_MINISTRY = new Map(SUBMIT_RASIO_ROWS.map((row) => [row.ministryId, row]));
 
 export const getSubmitRasio = (ministryId: string): SubmitRasioRow | undefined =>
   RASIO_BY_MINISTRY.get(ministryId);
+
+/**
+ * Nilai urut rasio untuk sebuah instansi; null bila belum ada data submit
+ * agar instansi tersebut selalu ditaruh di akhir daftar.
+ */
+export const getRasioSortValue = (ministryId: string): number | null => {
+  const row = RASIO_BY_MINISTRY.get(ministryId);
+  return row && hasSubmitData(row) ? row.ratio : null;
+};
+
+/** Pembanding rasio: `direction` "asc" = peluang terbesar dulu, "desc" = paling ketat dulu. */
+export const compareByRasio = (
+  aMinistryId: string,
+  bMinistryId: string,
+  direction: "asc" | "desc",
+): number => {
+  const a = getRasioSortValue(aMinistryId);
+  const b = getRasioSortValue(bMinistryId);
+  if (a == null && b == null) return 0;
+  if (a == null) return 1;
+  if (b == null) return -1;
+  return direction === "asc" ? a - b : b - a;
+};

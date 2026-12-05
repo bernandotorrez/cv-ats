@@ -8,9 +8,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { MinistryLogo } from "./MinistryLogo";
+import { RasioStatusBadge } from "./CompetitionMeter";
 import { MINISTRY_REGISTRY } from "@/lib/sscasn-types";
 import {
   formatRatio,
+  hasSubmitData,
   RASIO_STATUS_META,
   RASIO_STATUS_ORDER,
   SUBMIT_RASIO_ROWS,
@@ -53,8 +55,12 @@ const STATUS_COUNTS = SUBMIT_RASIO_ROWS.reduce<Partial<Record<RasioStatus, numbe
   return acc;
 }, {});
 
+const RANKED_WITH_DATA = SUBMIT_RASIO_ROWS.filter(hasSubmitData).sort(SORTERS.rasio_desc);
+const TIGHTEST = RANKED_WITH_DATA[0];
+const LOOSEST = RANKED_WITH_DATA[RANKED_WITH_DATA.length - 1];
+
 export function RasioSubmitTable({ onSelectMinistry }: RasioSubmitTableProps) {
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const [sort, setSort] = useState<RasioSortOption>("rasio_desc");
   const [statusFilter, setStatusFilter] = useState<RasioStatus | null>(null);
 
@@ -73,57 +79,65 @@ export function RasioSubmitTable({ onSelectMinistry }: RasioSubmitTableProps) {
       aria-labelledby="rasio-submit-heading"
       className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs"
     >
+      <div className="px-4 pt-4 sm:px-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 ring-1 ring-red-100">
+              <BarChart3 className="h-4.5 w-4.5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h2
+                id="rasio-submit-heading"
+                className="font-display text-base font-bold text-slate-900 sm:text-lg"
+              >
+                Peta Persaingan per Instansi
+              </h2>
+              <p className="text-xs font-medium text-slate-500">
+                Rasio formasi : peserta submit · {SUBMIT_SNAPSHOT_SOURCE}, {SUBMIT_SNAPSHOT_LABEL}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Insight utama: selalu terlihat walau tabel tertutup */}
+        <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <InsightCard eyebrow="Paling Ketat" row={TIGHTEST} onSelect={onSelectMinistry} />
+          <InsightCard eyebrow="Peluang Terbesar" row={LOOSEST} onSelect={onSelectMinistry} />
+          <div className="rounded-xl border border-slate-200 bg-slate-900 px-3.5 py-3 text-white">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Total Nasional
+            </p>
+            <p className="mt-1 font-display text-xl font-extrabold leading-none tabular-nums">
+              {formatRatio(total.ratio)}
+            </p>
+            <p className="mt-1.5 text-[11px] text-slate-300">
+              <strong className="text-amber-400 tabular-nums">{formatNumber(total.submit)}</strong>{" "}
+              submit untuk{" "}
+              <strong className="text-amber-400 tabular-nums">{formatNumber(total.formasi)}</strong>{" "}
+              formasi
+            </p>
+          </div>
+        </div>
+      </div>
+
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
         aria-controls="rasio-submit-panel"
-        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-slate-50 sm:px-5"
+        className="mt-3.5 flex w-full items-center justify-center gap-1.5 border-t border-slate-100 px-4 py-2.5 text-xs font-bold text-green-800 transition hover:bg-green-50"
       >
-        <span className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 ring-1 ring-red-100">
-            <BarChart3 className="h-4.5 w-4.5" aria-hidden="true" />
-          </span>
-          <span className="min-w-0">
-            <span
-              id="rasio-submit-heading"
-              className="block font-display text-base font-bold text-slate-900 sm:text-lg"
-            >
-              Rasio Formasi : Submit per Instansi
-            </span>
-            <span className="block truncate text-xs font-medium text-slate-500">
-              {formatNumber(total.formasi)} formasi · {formatNumber(total.submit)} sudah submit ·{" "}
-              rata-rata <strong className="text-slate-700">{formatRatio(total.ratio)}</strong>
-            </span>
-          </span>
-        </span>
+        {expanded
+          ? "Sembunyikan tabel"
+          : `Lihat tabel lengkap ${SUBMIT_RASIO_ROWS.length} instansi`}
         <ChevronDown
-          className={cn(
-            "h-5 w-5 shrink-0 text-slate-400 transition-transform",
-            expanded && "rotate-180",
-          )}
+          className={cn("h-4 w-4 transition-transform", expanded && "rotate-180")}
           aria-hidden="true"
         />
       </button>
 
       {expanded && (
         <div id="rasio-submit-panel" className="border-t border-slate-100">
-          {/* Ringkasan total */}
-          <div className="grid grid-cols-3 gap-2 px-4 pt-4 sm:gap-3 sm:px-5">
-            <SummaryTile label="Formasi" value={formatNumber(total.formasi)} tone="red" />
-            <SummaryTile label="Pelamar" value={formatNumber(total.pelamar)} tone="slate" />
-            <SummaryTile
-              label="Sudah Submit"
-              value={formatNumber(total.submit)}
-              sub={
-                total.submitRate != null
-                  ? `${total.submitRate.toFixed(1).replace(".", ",")}% dari pelamar`
-                  : undefined
-              }
-              tone="emerald"
-            />
-          </div>
-
           {/* Toolbar: filter status & urutan */}
           <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -376,17 +390,56 @@ function MobileStat({ label, value, tone }: { label: string; value: string; tone
 }
 
 function StatusBadge({ status }: { status: RasioStatus | null }) {
-  if (!status) return <span className="text-slate-400">–</span>;
-  const meta = RASIO_STATUS_META[status];
+  if (!status) {
+    return (
+      <span className="whitespace-nowrap text-[10px] font-semibold text-slate-400">
+        Belum ada data
+      </span>
+    );
+  }
+  return <RasioStatusBadge status={status} />;
+}
+
+function InsightCard({
+  eyebrow,
+  row,
+  onSelect,
+}: {
+  eyebrow: string;
+  row: SubmitRasioRow | undefined;
+  onSelect: (ministryId: string) => void;
+}) {
+  if (!row || !row.status) return null;
+  const meta = RASIO_STATUS_META[row.status];
   return (
-    <span
+    <button
+      type="button"
+      onClick={() => onSelect(row.ministryId)}
       className={cn(
-        "inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ring-1",
-        meta.className,
+        "group flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition hover:shadow-sm",
+        meta.surface,
       )}
     >
-      {meta.label}
-    </span>
+      <MinistryLogo
+        src={LOGO_BY_MINISTRY.get(row.ministryId) ?? ""}
+        alt={row.label}
+        sizeClassName="h-10 w-10 rounded-lg p-1"
+      />
+      <span className="min-w-0 flex-1">
+        <span className={cn("block text-[10px] font-bold uppercase tracking-wider", meta.text)}>
+          {eyebrow}
+        </span>
+        <span className="block truncate text-sm font-bold text-slate-900 group-hover:underline">
+          {row.label}
+        </span>
+        <span className="block text-[11px] text-slate-500 tabular-nums">
+          {formatNumber(row.submit)} submit · {formatNumber(row.formasi)} formasi
+        </span>
+      </span>
+      <span className={cn("font-display text-xl font-extrabold tabular-nums", meta.text)}>
+        {formatRatio(row.ratio)}
+      </span>
+    </button>
   );
 }
 
@@ -413,38 +466,5 @@ function FilterChip({
     >
       {children}
     </button>
-  );
-}
-
-const SUMMARY_TONES = {
-  red: "text-red-600",
-  slate: "text-slate-700",
-  emerald: "text-emerald-700",
-} as const;
-
-function SummaryTile({
-  label,
-  value,
-  sub,
-  tone,
-}: {
-  label: string;
-  value: string;
-  sub?: string;
-  tone: keyof typeof SUMMARY_TONES;
-}) {
-  return (
-    <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2.5">
-      <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">{label}</p>
-      <p
-        className={cn(
-          "font-display text-base font-extrabold tabular-nums sm:text-lg",
-          SUMMARY_TONES[tone],
-        )}
-      >
-        {value}
-      </p>
-      {sub && <p className="truncate text-[10px] font-medium text-slate-500">{sub}</p>}
-    </div>
   );
 }

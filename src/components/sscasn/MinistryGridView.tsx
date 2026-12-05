@@ -1,20 +1,11 @@
-import {
-  ArrowRight,
-  Banknote,
-  Briefcase,
-  ChevronRight,
-  MapPin,
-  ShieldCheck,
-  Send,
-  Users,
-} from "lucide-react";
+import { ArrowRight, Banknote, Briefcase, ChevronRight, MapPin, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MinistryLogo } from "./MinistryLogo";
 import { formatSalaryRangeCompact, type SscasnMinistrySummary } from "@/lib/sscasn-types";
-import { formatRatio, getSubmitRasio, RASIO_STATUS_META } from "@/lib/sscasn-rasio";
-import { cn } from "@/lib/utils";
+import { getSubmitRasio } from "@/lib/sscasn-rasio";
+import { CompetitionMeter } from "./CompetitionMeter";
 
 interface MinistryGridViewProps {
   ministries: SscasnMinistrySummary[];
@@ -27,8 +18,6 @@ export function MinistryGridView({
   onSelectMinistry,
   onSelectJabatan,
 }: MinistryGridViewProps) {
-  const maxKuota = ministries.reduce((max, m) => Math.max(max, m.kuotaCount), 1);
-
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-green-200/80 bg-green-50/80 px-4 py-2.5 text-xs text-green-950">
@@ -46,12 +35,6 @@ export function MinistryGridView({
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {ministries.map((ministry) => {
-          const rasio = getSubmitRasio(ministry.id);
-          const sharePct = Math.max(
-            6,
-            Math.min(100, Math.round((ministry.kuotaCount / maxKuota) * 100)),
-          );
-
           return (
             <Card
               key={ministry.id}
@@ -89,6 +72,10 @@ export function MinistryGridView({
                       <h3 className="mt-1.5 font-display text-base font-bold leading-snug text-slate-900 group-hover:text-green-800 line-clamp-2">
                         {ministry.name}
                       </h3>
+                      <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                        {new Intl.NumberFormat("id-ID").format(ministry.jabatanCount)} jabatan ·{" "}
+                        {new Intl.NumberFormat("id-ID").format(ministry.formasiCount)} lokasi
+                      </p>
                     </div>
                   </div>
 
@@ -102,53 +89,7 @@ export function MinistryGridView({
                   </div>
                 </div>
 
-                {/* Proportional Kuota Share Bar */}
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between text-[11px] text-slate-500">
-                    <span className="inline-flex items-center gap-1 font-medium">
-                      <Users className="h-3 w-3 text-green-700" />
-                      Porsi kuota relatif
-                    </span>
-                    <span className="font-semibold text-slate-700">
-                      {new Intl.NumberFormat("id-ID").format(ministry.jabatanCount)} jabatan ·{" "}
-                      {new Intl.NumberFormat("id-ID").format(ministry.formasiCount)} lokasi
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-green-600 to-emerald-500 transition-all duration-300"
-                      style={{ width: `${sharePct}%` }}
-                    />
-                  </div>
-                </div>
-
-                {/* Snapshot Formasi : Submit */}
-                {rasio && rasio.status && (
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-white px-3 py-2 text-xs">
-                    <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-slate-500">
-                      <Send className="h-3.5 w-3.5 shrink-0 text-sky-600" />
-                      <span className="truncate">
-                        <strong className="text-slate-900">
-                          {new Intl.NumberFormat("id-ID").format(rasio.submit)}
-                        </strong>{" "}
-                        submit / {new Intl.NumberFormat("id-ID").format(rasio.formasi)} formasi
-                      </span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1.5">
-                      <span className="font-display font-extrabold text-slate-900">
-                        {formatRatio(rasio.ratio)}
-                      </span>
-                      <span
-                        className={cn(
-                          "rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide ring-1",
-                          RASIO_STATUS_META[rasio.status].className,
-                        )}
-                      >
-                        {RASIO_STATUS_META[rasio.status].label}
-                      </span>
-                    </span>
-                  </div>
-                )}
+                <CompetitionMeter rasio={getSubmitRasio(ministry.id)} />
 
                 {/* Salary & Jenjang */}
                 <div className="space-y-2 text-xs">
