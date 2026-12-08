@@ -143,7 +143,7 @@ export function FormasiListView({
   };
 
   return (
-    <div ref={containerRef} className="space-y-6 scroll-mt-20">
+    <div id="lokasi" ref={containerRef} className="space-y-6 scroll-mt-24">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* Left List */}
         <div className="lg:col-span-5 space-y-3">

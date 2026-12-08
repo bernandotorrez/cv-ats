@@ -341,7 +341,7 @@ function FormasiSscasnPage() {
   const [refreshTick, setRefreshTick] = useState(0);
   const [bookmarks, setBookmarks] = useState<SavedFormasiBookmark[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [pendingScrollToJabatan, setPendingScrollToJabatan] = useState(false);
+  const [pendingScrollTarget, setPendingScrollTarget] = useState<"jabatan" | "lokasi" | null>(null);
   const [externalSelected, setExternalSelected] = useState<{
     id: string;
     eventId: string;
@@ -542,24 +542,26 @@ function FormasiSscasnPage() {
       instansi: [ministryId],
       view: targetView,
     });
-    if (targetView === "jabatan") setPendingScrollToJabatan(true);
+    setPendingScrollTarget(targetView === "jabatan" ? "jabatan" : "lokasi");
   };
 
   const handleSelectMinistryFromRasio = (ministryId: string) => {
     handleSelectMinistry(ministryId, "jabatan");
   };
 
-  // Scroll after the jabatan list has rendered, otherwise the page stays at the clicked card.
+  // Scroll after the target section has rendered, otherwise the page stays at the clicked card.
   useEffect(() => {
-    if (!pendingScrollToJabatan) return;
-    if (filters.view !== "jabatan" || isLoading || isFetching) return;
+    if (!pendingScrollTarget) return;
+    const expectedView = pendingScrollTarget === "jabatan" ? "jabatan" : "list";
+    if (filters.view !== expectedView || isLoading || isFetching) return;
     const rafId = window.requestAnimationFrame(() => {
-      const target = document.getElementById("jabatan") ?? document.getElementById("hasil-formasi");
+      const target =
+        document.getElementById(pendingScrollTarget) ?? document.getElementById("hasil-formasi");
       target?.scrollIntoView({ behavior: "smooth", block: "start" });
-      setPendingScrollToJabatan(false);
+      setPendingScrollTarget(null);
     });
     return () => window.cancelAnimationFrame(rafId);
-  }, [pendingScrollToJabatan, filters.view, isLoading, isFetching]);
+  }, [pendingScrollTarget, filters.view, isLoading, isFetching]);
 
   const handleSelectJabatanFromMinistry = (ministryId: string, namaJabatan: string) => {
     updateFilters({
@@ -567,6 +569,7 @@ function FormasiSscasnPage() {
       jabatan: namaJabatan,
       view: "list",
     });
+    setPendingScrollTarget("lokasi");
   };
 
   const handleExploreJabatanGroup = (group: SscasnJabatanGroup) => {
@@ -575,6 +578,7 @@ function FormasiSscasnPage() {
       jabatan: group.nama_jabatan,
       view: "list",
     });
+    setPendingScrollTarget("lokasi");
   };
 
   const handleRefreshLive = () => {
