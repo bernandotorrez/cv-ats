@@ -341,6 +341,7 @@ function FormasiSscasnPage() {
   const [refreshTick, setRefreshTick] = useState(0);
   const [bookmarks, setBookmarks] = useState<SavedFormasiBookmark[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [pendingScrollToJabatan, setPendingScrollToJabatan] = useState(false);
   const [externalSelected, setExternalSelected] = useState<{
     id: string;
     eventId: string;
@@ -541,14 +542,24 @@ function FormasiSscasnPage() {
       instansi: [ministryId],
       view: targetView,
     });
+    if (targetView === "jabatan") setPendingScrollToJabatan(true);
   };
 
   const handleSelectMinistryFromRasio = (ministryId: string) => {
     handleSelectMinistry(ministryId, "jabatan");
-    document
-      .getElementById("hasil-formasi")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
+  // Scroll after the jabatan list has rendered, otherwise the page stays at the clicked card.
+  useEffect(() => {
+    if (!pendingScrollToJabatan) return;
+    if (filters.view !== "jabatan" || isLoading || isFetching) return;
+    const rafId = window.requestAnimationFrame(() => {
+      const target = document.getElementById("jabatan") ?? document.getElementById("hasil-formasi");
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setPendingScrollToJabatan(false);
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [pendingScrollToJabatan, filters.view, isLoading, isFetching]);
 
   const handleSelectJabatanFromMinistry = (ministryId: string, namaJabatan: string) => {
     updateFilters({
@@ -982,7 +993,7 @@ function FormasiSscasnPage() {
           jabatanGroups.length === 0 ? (
             <EmptyFormasiState onReset={resetAllFilters} />
           ) : (
-            <div className="space-y-6">
+            <div id="jabatan" className="scroll-mt-24 space-y-6">
               <JabatanGroupView
                 groups={jabatanGroups}
                 onExploreJabatan={handleExploreJabatanGroup}
