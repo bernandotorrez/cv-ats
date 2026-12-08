@@ -2,6 +2,7 @@ import type { CvData } from "@/lib/cv-types";
 import { t, type CvUiLang } from "@/lib/cv-translations";
 import { Phone, Mail, MapPin, Linkedin, Globe } from "lucide-react";
 import type { SectionDef } from "../editor/SectionsNav";
+import { formatEducationTitle, formatPeriod } from "@/lib/cv-format";
 
 interface Props {
   data: CvData;
@@ -89,7 +90,7 @@ export function BogorTemplate({ data, showHeader = true, sectionOrder, language 
                   else if (s.level === "Intermediate") width = "50%";
                   else if (s.level === "Advanced") width = "75%";
                   else if (s.level === "Expert") width = "100%";
-                  
+
                   return (
                     <div
                       key={s.id}
@@ -100,10 +101,16 @@ export function BogorTemplate({ data, showHeader = true, sectionOrder, language 
                       }}
                     >
                       <span style={{ fontSize: "9pt", color: textColor, flex: 1 }}>{s.name}</span>
-                      <div style={{ width: "35%", height: 6, backgroundColor: "#e2e8f0", borderRadius: 3, overflow: "hidden" }}>
-                        <div
-                          style={{ width, height: "100%", backgroundColor: primaryColor }}
-                        />
+                      <div
+                        style={{
+                          width: "35%",
+                          height: 6,
+                          backgroundColor: "#e2e8f0",
+                          borderRadius: 3,
+                          overflow: "hidden",
+                        }}
+                      >
+                        <div style={{ width, height: "100%", backgroundColor: primaryColor }} />
                       </div>
                     </div>
                   );
@@ -226,7 +233,7 @@ export function BogorTemplate({ data, showHeader = true, sectionOrder, language 
                         {exp.position}
                       </h5>
                       <span style={{ fontSize: "9pt", color: textColor, fontWeight: 700 }}>
-                        {exp.startDate} {exp.endDate ? `- ${exp.endDate}` : ""}
+                        {formatPeriod(exp.startDate, exp.endDate, " - ")}
                       </span>
                     </div>
                     {exp.description && (
@@ -272,9 +279,7 @@ export function BogorTemplate({ data, showHeader = true, sectionOrder, language 
                       <h4
                         style={{ margin: 0, fontSize: "10.5pt", fontWeight: 700, color: textColor }}
                       >
-                        {edu.degree
-                          ? `${edu.degree} ${edu.field ? edu.field : ""} - ${edu.school}`
-                          : edu.school}
+                        {[formatEducationTitle(edu), edu.school].filter(Boolean).join(" - ")}
                       </h4>
                       <span style={{ fontSize: "9pt", color: textColor, fontWeight: 700 }}>
                         {(edu as any).location}
@@ -292,7 +297,7 @@ export function BogorTemplate({ data, showHeader = true, sectionOrder, language 
                         {/* If field is already joined in degree, we can leave this empty or use something else */}
                       </span>
                       <span style={{ fontSize: "9pt", color: textColor, fontWeight: 700 }}>
-                        {edu.startDate} {edu.endDate ? `- ${edu.endDate}` : ""}
+                        {formatPeriod(edu.startDate, edu.endDate, " - ")}
                       </span>
                     </div>
                     {edu.description && (
@@ -362,7 +367,7 @@ export function BogorTemplate({ data, showHeader = true, sectionOrder, language 
                         {intern.position}
                       </h5>
                       <span style={{ fontSize: "9pt", color: textColor, fontWeight: 700 }}>
-                        {intern.startDate} {intern.endDate ? `- ${intern.endDate}` : ""}
+                        {formatPeriod(intern.startDate, intern.endDate, " - ")}
                       </span>
                     </div>
                     {intern.description && (
@@ -432,7 +437,7 @@ export function BogorTemplate({ data, showHeader = true, sectionOrder, language 
                         {org.role}
                       </h5>
                       <span style={{ fontSize: "9pt", color: textColor, fontWeight: 700 }}>
-                        {org.startDate} {org.endDate ? `- ${org.endDate}` : ""}
+                        {formatPeriod(org.startDate, org.endDate, " - ")}
                       </span>
                     </div>
                     {org.description && (

@@ -2,6 +2,7 @@ import type { CvData } from "@/lib/cv-types";
 import { t, type CvUiLang } from "@/lib/cv-translations";
 import type { SectionDef } from "../editor/SectionsNav";
 import { Section } from "./Section";
+import { formatEducationTitle, formatLanguage, formatPeriod, joinParts } from "@/lib/cv-format";
 
 interface Props {
   data: CvData;
@@ -66,11 +67,9 @@ export function JakartaTemplate({ data, showHeader = true, sectionOrder, languag
                   <div
                     style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}
                   >
-                    <span>
-                      {e.position} — {e.company}
-                    </span>
+                    <span>{joinParts([e.position, e.company])}</span>
                     <span style={{ fontWeight: 500, fontSize: "9.5pt" }}>
-                      {e.startDate} – {e.current ? t(language, "current") : e.endDate}
+                      {formatPeriod(e.startDate, e.current ? t(language, "current") : e.endDate)}
                     </span>
                   </div>
                   {e.location && (
@@ -101,12 +100,9 @@ export function JakartaTemplate({ data, showHeader = true, sectionOrder, languag
                   <div
                     style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}
                   >
-                    <span>
-                      {ed.degree}
-                      {ed.field ? `, ${ed.field}` : ""}
-                    </span>
+                    <span>{formatEducationTitle(ed)}</span>
                     <span style={{ fontWeight: 500, fontSize: "9.5pt" }}>
-                      {ed.startDate} – {ed.endDate}
+                      {formatPeriod(ed.startDate, ed.endDate)}
                     </span>
                   </div>
                   <div style={{ fontSize: "10pt" }}>{ed.school}</div>
@@ -136,7 +132,7 @@ export function JakartaTemplate({ data, showHeader = true, sectionOrder, languag
         if (languages.length > 0) {
           return (
             <Section key="languages" title={t(language, "languages")}>
-              <p>{languages.map((l) => `${l.name} (${l.level})`).join(" • ")}</p>
+              <p>{languages.map(formatLanguage).join(" • ")}</p>
             </Section>
           );
         }
@@ -148,7 +144,9 @@ export function JakartaTemplate({ data, showHeader = true, sectionOrder, languag
             <Section key="certificate" title={t(language, "certificates")}>
               {certificates.map((c) => (
                 <div key={c.id} style={{ marginBottom: 4 }}>
-                  {c.name} — {c.issuer} <span style={{ color: "#555" }}>({c.date})</span>
+                  {c.name}
+                  {c.issuer ? ` — ${c.issuer}` : ""}
+                  {c.date ? <span style={{ color: "#555" }}>{` (${c.date})`}</span> : null}
                 </div>
               ))}
             </Section>
@@ -165,11 +163,9 @@ export function JakartaTemplate({ data, showHeader = true, sectionOrder, languag
                   <div
                     style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}
                   >
-                    <span>
-                      {item.position} — {item.company}
-                    </span>
+                    <span>{joinParts([item.position, item.company])}</span>
                     <span style={{ fontWeight: 500, fontSize: "9.5pt" }}>
-                      {item.startDate} – {item.endDate}
+                      {formatPeriod(item.startDate, item.endDate)}
                     </span>
                   </div>
                   {item.description && (
@@ -199,11 +195,9 @@ export function JakartaTemplate({ data, showHeader = true, sectionOrder, languag
                   <div
                     style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}
                   >
-                    <span>
-                      {item.role} — {item.name}
-                    </span>
+                    <span>{joinParts([item.role, item.name])}</span>
                     <span style={{ fontWeight: 500, fontSize: "9.5pt" }}>
-                      {item.startDate} – {item.endDate}
+                      {formatPeriod(item.startDate, item.endDate)}
                     </span>
                   </div>
                   {item.description && (

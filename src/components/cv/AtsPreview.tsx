@@ -3,6 +3,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Eye } from "lucide-react";
 import type { CvData } from "@/lib/cv-types";
+import {
+  formatCertificateLine,
+  formatEducationTitle,
+  formatLanguage,
+  formatPeriod,
+  joinParts,
+} from "@/lib/cv-format";
 
 interface Props {
   data: CvData;
@@ -25,7 +32,10 @@ export function AtsPreview({ data }: Props) {
       lines.push("PENGALAMAN KERJA");
       experiences.forEach((e) => {
         lines.push(
-          `${e.position} — ${e.company} (${e.startDate} – ${e.current ? "Sekarang" : e.endDate})`,
+          joinParts([e.position, e.company]) +
+            (formatPeriod(e.startDate, e.current ? "Sekarang" : e.endDate)
+              ? ` (${formatPeriod(e.startDate, e.current ? "Sekarang" : e.endDate)})`
+              : ""),
         );
         if (e.location) lines.push(`  Lokasi: ${e.location}`);
         if (e.description) lines.push(`  ${e.description}`);
@@ -35,8 +45,10 @@ export function AtsPreview({ data }: Props) {
     if (educations.length > 0) {
       lines.push("PENDIDIKAN");
       educations.forEach((ed) => {
+        const period = formatPeriod(ed.startDate, ed.endDate);
         lines.push(
-          `${ed.degree}${ed.field ? `, ${ed.field}` : ""} — ${ed.school} (${ed.startDate} – ${ed.endDate})`,
+          [formatEducationTitle(ed), ed.school].filter(Boolean).join(" — ") +
+            (period ? ` (${period})` : ""),
         );
         if (ed.description) lines.push(`  ${ed.description}`);
         lines.push("");
@@ -49,13 +61,13 @@ export function AtsPreview({ data }: Props) {
     }
     if (languages.length > 0) {
       lines.push("BAHASA");
-      lines.push(languages.map((l) => `${l.name} (${l.level})`).join(", "));
+      lines.push(languages.map(formatLanguage).join(", "));
       lines.push("");
     }
     if (certificates.length > 0) {
       lines.push("SERTIFIKAT");
       certificates.forEach((c) => {
-        lines.push(`${c.name} — ${c.issuer} (${c.date})`);
+        lines.push(formatCertificateLine(c));
       });
       lines.push("");
     }

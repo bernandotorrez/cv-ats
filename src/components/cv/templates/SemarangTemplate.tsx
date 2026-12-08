@@ -2,6 +2,7 @@ import type { CvData } from "@/lib/cv-types";
 import { t, type CvUiLang } from "@/lib/cv-translations";
 import type { SectionDef } from "../editor/SectionsNav";
 import { Section } from "./Section";
+import { formatEducationTitle, formatLanguage, formatPeriod } from "@/lib/cv-format";
 
 interface Props {
   data: CvData;
@@ -67,7 +68,7 @@ export function SemarangTemplate({
                   >
                     <strong style={{ fontSize: "10.5pt", color: "#059669" }}>{e.position}</strong>
                     <span style={{ fontSize: "9pt", color: "#666" }}>
-                      {e.startDate} – {e.current ? t(language, "current") : e.endDate}
+                      {formatPeriod(e.startDate, e.current ? t(language, "current") : e.endDate)}
                     </span>
                   </div>
                   <div
@@ -112,12 +113,9 @@ export function SemarangTemplate({
                       alignItems: "baseline",
                     }}
                   >
-                    <strong style={{ fontSize: "10.5pt" }}>
-                      {ed.degree}
-                      {ed.field ? `, ${ed.field}` : ""}
-                    </strong>
+                    <strong style={{ fontSize: "10.5pt" }}>{formatEducationTitle(ed)}</strong>
                     <span style={{ fontSize: "9pt", color: "#666" }}>
-                      {ed.startDate} – {ed.endDate}
+                      {formatPeriod(ed.startDate, ed.endDate)}
                     </span>
                   </div>
                   <div style={{ fontSize: "10pt", color: "#444" }}>{ed.school}</div>
@@ -171,7 +169,7 @@ export function SemarangTemplate({
         if (languages.length > 0) {
           return (
             <Section key="languages" title={t(language, "languages")}>
-              <p>{languages.map((l) => `${l.name} (${l.level})`).join(", ")}</p>
+              <p>{languages.map(formatLanguage).join(", ")}</p>
             </Section>
           );
         }
@@ -186,7 +184,9 @@ export function SemarangTemplate({
                   <span style={{ fontWeight: 500 }}>{c.name}</span>
                   <span style={{ color: "#666" }}>
                     {" "}
-                    — {c.issuer} ({c.date})
+                    {[c.issuer ? `— ${c.issuer}` : "", c.date ? `(${c.date})` : ""]
+                      .filter(Boolean)
+                      .join(" ")}
                   </span>
                 </div>
               ))}
@@ -219,7 +219,7 @@ export function SemarangTemplate({
                       {item.position}
                     </strong>
                     <span style={{ fontSize: "9pt", color: "#666" }}>
-                      {item.startDate} – {item.endDate}
+                      {formatPeriod(item.startDate, item.endDate)}
                     </span>
                   </div>
                   <div
@@ -267,7 +267,7 @@ export function SemarangTemplate({
                   >
                     <strong style={{ fontSize: "10.5pt", color: "#059669" }}>{item.role}</strong>
                     <span style={{ fontSize: "9pt", color: "#666" }}>
-                      {item.startDate} – {item.endDate}
+                      {formatPeriod(item.startDate, item.endDate)}
                     </span>
                   </div>
                   <div

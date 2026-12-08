@@ -2,6 +2,7 @@ import type { CvData } from "@/lib/cv-types";
 import { t, type CvUiLang } from "@/lib/cv-translations";
 import type { SectionDef } from "../editor/SectionsNav";
 import { Section } from "./Section";
+import { formatEducationTitle, formatLanguage, formatPeriod } from "@/lib/cv-format";
 
 interface Props {
   data: CvData;
@@ -156,7 +157,7 @@ export function MakassarTemplate({
                   >
                     <strong style={{ fontSize: "10.5pt" }}>{e.position}</strong>
                     <span style={{ fontSize: "8.5pt", color: "#666" }}>
-                      {e.startDate} – {e.current ? t(language, "current") : e.endDate}
+                      {formatPeriod(e.startDate, e.current ? t(language, "current") : e.endDate)}
                     </span>
                   </div>
                   <div style={{ fontSize: "9.5pt", color: "#444", marginBottom: 2 }}>
@@ -195,12 +196,9 @@ export function MakassarTemplate({
                       alignItems: "baseline",
                     }}
                   >
-                    <strong style={{ fontSize: "10pt" }}>
-                      {ed.degree}
-                      {ed.field ? `, ${ed.field}` : ""}
-                    </strong>
+                    <strong style={{ fontSize: "10pt" }}>{formatEducationTitle(ed)}</strong>
                     <span style={{ fontSize: "8.5pt", color: "#666" }}>
-                      {ed.startDate} – {ed.endDate}
+                      {formatPeriod(ed.startDate, ed.endDate)}
                     </span>
                   </div>
                   <div style={{ fontSize: "9pt", color: "#444" }}>{ed.school}</div>
@@ -215,9 +213,7 @@ export function MakassarTemplate({
         if (languages.length > 0) {
           return (
             <Section key="languages" title={t(language, "languages")}>
-              <p style={{ fontSize: "9pt" }}>
-                {languages.map((l) => `${l.name} (${l.level})`).join(", ")}
-              </p>
+              <p style={{ fontSize: "9pt" }}>{languages.map(formatLanguage).join(", ")}</p>
             </Section>
           );
         }
@@ -229,7 +225,8 @@ export function MakassarTemplate({
             <Section key="certificate" title={t(language, "certificates")}>
               {certificates.map((c) => (
                 <div key={c.id} style={{ fontSize: "9pt", marginBottom: 4 }}>
-                  {c.name} — {c.issuer}
+                  {c.name}
+                  {c.issuer ? ` — ${c.issuer}` : ""}
                 </div>
               ))}
             </Section>
@@ -256,7 +253,7 @@ export function MakassarTemplate({
                   >
                     <strong style={{ fontSize: "10.5pt" }}>{item.position}</strong>
                     <span style={{ fontSize: "8.5pt", color: "#666" }}>
-                      {item.startDate} – {item.endDate}
+                      {formatPeriod(item.startDate, item.endDate)}
                     </span>
                   </div>
                   <div style={{ fontSize: "9.5pt", color: "#444", marginBottom: 2 }}>
@@ -299,7 +296,7 @@ export function MakassarTemplate({
                   >
                     <strong style={{ fontSize: "10.5pt" }}>{item.role}</strong>
                     <span style={{ fontSize: "8.5pt", color: "#666" }}>
-                      {item.startDate} – {item.endDate}
+                      {formatPeriod(item.startDate, item.endDate)}
                     </span>
                   </div>
                   <div style={{ fontSize: "9.5pt", color: "#444", marginBottom: 2 }}>

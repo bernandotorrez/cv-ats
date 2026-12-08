@@ -11,6 +11,13 @@ import {
   ShadingType,
 } from "docx";
 import type { CvData, TemplateId } from "./cv-types";
+import {
+  formatCertificateLine,
+  formatEducationTitle,
+  formatLanguage,
+  formatPeriod,
+  joinParts,
+} from "./cv-format";
 
 export interface ExportOptions {
   template: TemplateId;
@@ -883,7 +890,7 @@ export async function generateDocx(cv: CvData, options: ExportOptions): Promise<
         new Paragraph({
           children: [
             new TextRun({
-              text: `${exp.position} — ${exp.company}`,
+              text: joinParts([exp.position, exp.company]),
               bold: true,
               size: 21,
               font: FONT_NAME,
@@ -897,7 +904,7 @@ export async function generateDocx(cv: CvData, options: ExportOptions): Promise<
         new Paragraph({
           children: [
             new TextRun({
-              text: `${exp.startDate} – ${exp.current ? "Sekarang" : exp.endDate}`,
+              text: formatPeriod(exp.startDate, exp.current ? "Sekarang" : exp.endDate),
               size: 19,
               font: FONT_NAME,
               color: COLOR_MUTED,
@@ -920,7 +927,7 @@ export async function generateDocx(cv: CvData, options: ExportOptions): Promise<
     sections.push(...headingSection("Pendidikan"));
 
     for (const edu of cv.educations) {
-      const title = `${edu.degree}${edu.field ? `, ${edu.field}` : ""}`;
+      const title = formatEducationTitle(edu);
       sections.push(
         new Paragraph({
           children: [
@@ -941,7 +948,7 @@ export async function generateDocx(cv: CvData, options: ExportOptions): Promise<
         new Paragraph({
           children: [
             new TextRun({
-              text: `${edu.startDate} – ${edu.endDate}`,
+              text: formatPeriod(edu.startDate, edu.endDate),
               size: 19,
               font: FONT_NAME,
               color: COLOR_MUTED,
@@ -974,7 +981,7 @@ export async function generateDocx(cv: CvData, options: ExportOptions): Promise<
         new Paragraph({
           children: [
             new TextRun({
-              text: `${item.position} — ${item.company}`,
+              text: joinParts([item.position, item.company]),
               bold: true,
               size: 21,
               font: FONT_NAME,
@@ -988,7 +995,7 @@ export async function generateDocx(cv: CvData, options: ExportOptions): Promise<
         new Paragraph({
           children: [
             new TextRun({
-              text: `${item.startDate} – ${item.endDate}`,
+              text: formatPeriod(item.startDate, item.endDate),
               size: 19,
               font: FONT_NAME,
               color: COLOR_MUTED,
@@ -1013,7 +1020,7 @@ export async function generateDocx(cv: CvData, options: ExportOptions): Promise<
         new Paragraph({
           children: [
             new TextRun({
-              text: `${item.role} — ${item.name}`,
+              text: joinParts([item.role, item.name]),
               bold: true,
               size: 21,
               font: FONT_NAME,
@@ -1027,7 +1034,7 @@ export async function generateDocx(cv: CvData, options: ExportOptions): Promise<
         new Paragraph({
           children: [
             new TextRun({
-              text: `${item.startDate} – ${item.endDate}`,
+              text: formatPeriod(item.startDate, item.endDate),
               size: 19,
               font: FONT_NAME,
               color: COLOR_MUTED,
@@ -1046,7 +1053,7 @@ export async function generateDocx(cv: CvData, options: ExportOptions): Promise<
   if (cv.languages.length > 0) {
     sections.push(...headingSection("Bahasa"));
     sections.push(
-      bodyParagraph(cv.languages.map((l) => `${l.name} (${l.level})`).join(" • "), {
+      bodyParagraph(cv.languages.map(formatLanguage).join(" • "), {
         spacing: { after: 80 },
       }),
     );
@@ -1067,7 +1074,7 @@ export async function generateDocx(cv: CvData, options: ExportOptions): Promise<
               color: COLOR_TEXT,
             }),
             new TextRun({
-              text: ` — ${cert.issuer} (${cert.date})`,
+              text: formatCertificateLine(cert).slice(cert.name.trim().length),
               size: 21,
               font: FONT_NAME,
               color: COLOR_TEXT,

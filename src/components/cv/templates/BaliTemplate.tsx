@@ -2,6 +2,7 @@ import type { CvData } from "@/lib/cv-types";
 import { t, type CvUiLang } from "@/lib/cv-translations";
 import type { SectionDef } from "../editor/SectionsNav";
 import { Section } from "./Section";
+import { formatEducationTitle, formatLanguage, formatPeriod } from "@/lib/cv-format";
 
 interface Props {
   data: CvData;
@@ -59,7 +60,9 @@ export function BaliTemplate({ data, showHeader = true, sectionOrder, language =
                   >
                     <div>
                       <strong style={{ fontSize: "10.5pt", color: "#1e293b" }}>{e.position}</strong>
-                      <span style={{ fontSize: "10pt", color: "#64748b" }}> — {e.company}</span>
+                      {e.company ? (
+                        <span style={{ fontSize: "10pt", color: "#64748b" }}> — {e.company}</span>
+                      ) : null}
                     </div>
                     <span
                       style={{
@@ -69,7 +72,7 @@ export function BaliTemplate({ data, showHeader = true, sectionOrder, language =
                         marginLeft: 8,
                       }}
                     >
-                      {e.startDate} – {e.current ? t(language, "current") : e.endDate}
+                      {formatPeriod(e.startDate, e.current ? t(language, "current") : e.endDate)}
                     </span>
                   </div>
                   {e.location && (
@@ -110,11 +113,10 @@ export function BaliTemplate({ data, showHeader = true, sectionOrder, language =
                     }}
                   >
                     <strong style={{ fontSize: "10.5pt", color: "#1e293b" }}>
-                      {ed.degree}
-                      {ed.field ? `, ${ed.field}` : ""}
+                      {formatEducationTitle(ed)}
                     </strong>
                     <span style={{ fontSize: "9pt", color: "#94a3b8" }}>
-                      {ed.startDate} – {ed.endDate}
+                      {formatPeriod(ed.startDate, ed.endDate)}
                     </span>
                   </div>
                   <div style={{ fontSize: "10pt", color: "#64748b" }}>{ed.school}</div>
@@ -160,7 +162,7 @@ export function BaliTemplate({ data, showHeader = true, sectionOrder, language =
             <Section key="languages" title={t(language, "languages")}>
               <div>
                 <span style={{ fontSize: "9.5pt", color: "#64748b" }}>
-                  {languages.map((l) => `${l.name} (${l.level})`).join(", ")}
+                  {languages.map(formatLanguage).join(", ")}
                 </span>
               </div>
             </Section>
@@ -177,7 +179,9 @@ export function BaliTemplate({ data, showHeader = true, sectionOrder, language =
                   key={c.id}
                   style={{ fontSize: "9.5pt", color: "#64748b", marginBottom: 4, marginLeft: 12 }}
                 >
-                  {c.name} — {c.issuer} ({c.date})
+                  {c.name}
+                  {c.issuer ? ` — ${c.issuer}` : ""}
+                  {c.date ? ` (${c.date})` : ""}
                 </div>
               ))}
             </Section>
@@ -206,7 +210,12 @@ export function BaliTemplate({ data, showHeader = true, sectionOrder, language =
                       <strong style={{ fontSize: "10.5pt", color: "#1e293b" }}>
                         {item.position}
                       </strong>
-                      <span style={{ fontSize: "10pt", color: "#64748b" }}> — {item.company}</span>
+                      {item.company ? (
+                        <span style={{ fontSize: "10pt", color: "#64748b" }}>
+                          {" "}
+                          — {item.company}
+                        </span>
+                      ) : null}
                     </div>
                     <span
                       style={{
@@ -216,7 +225,7 @@ export function BaliTemplate({ data, showHeader = true, sectionOrder, language =
                         marginLeft: 8,
                       }}
                     >
-                      {item.startDate} – {item.endDate}
+                      {formatPeriod(item.startDate, item.endDate)}
                     </span>
                   </div>
                   {item.description && (
@@ -256,7 +265,9 @@ export function BaliTemplate({ data, showHeader = true, sectionOrder, language =
                   >
                     <div>
                       <strong style={{ fontSize: "10.5pt", color: "#1e293b" }}>{item.role}</strong>
-                      <span style={{ fontSize: "10pt", color: "#64748b" }}> — {item.name}</span>
+                      {item.name ? (
+                        <span style={{ fontSize: "10pt", color: "#64748b" }}> — {item.name}</span>
+                      ) : null}
                     </div>
                     <span
                       style={{
@@ -266,7 +277,7 @@ export function BaliTemplate({ data, showHeader = true, sectionOrder, language =
                         marginLeft: 8,
                       }}
                     >
-                      {item.startDate} – {item.endDate}
+                      {formatPeriod(item.startDate, item.endDate)}
                     </span>
                   </div>
                   {item.description && (

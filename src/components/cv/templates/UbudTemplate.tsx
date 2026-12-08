@@ -1,6 +1,7 @@
 import type { CvData } from "@/lib/cv-types";
 import { t, type CvUiLang } from "@/lib/cv-translations";
 import type { SectionDef } from "../editor/SectionsNav";
+import { formatEducationTitle, formatPeriod } from "@/lib/cv-format";
 
 interface Props {
   data: CvData;
@@ -119,17 +120,19 @@ export function UbudTemplate({ data, showHeader = true, sectionOrder, language =
                     }}
                   >
                     <span style={{ fontWeight: 600, color: "#f8fafc" }}>{l.name}</span>
-                    <span
-                      style={{
-                        fontSize: "7.5pt",
-                        backgroundColor: "#4c1d95",
-                        color: "#ddd6fe",
-                        padding: "1px 6px",
-                        borderRadius: 4,
-                      }}
-                    >
-                      {l.level}
-                    </span>
+                    {l.level ? (
+                      <span
+                        style={{
+                          fontSize: "7.5pt",
+                          backgroundColor: "#4c1d95",
+                          color: "#ddd6fe",
+                          padding: "1px 6px",
+                          borderRadius: 4,
+                        }}
+                      >
+                        {l.level}
+                      </span>
+                    ) : null}
                   </div>
                 ))}
               </div>
@@ -148,7 +151,7 @@ export function UbudTemplate({ data, showHeader = true, sectionOrder, language =
                   <div key={c.id} style={{ marginBottom: 8 }}>
                     <div style={{ fontWeight: 600, color: "#f8fafc" }}>{c.name}</div>
                     <div style={{ fontSize: "7.5pt", color: "#94a3b8" }}>
-                      {c.issuer} • {c.date}
+                      {[c.issuer, c.date].filter(Boolean).join(" • ")}
                     </div>
                   </div>
                 ))}
@@ -213,7 +216,7 @@ export function UbudTemplate({ data, showHeader = true, sectionOrder, language =
                         whiteSpace: "nowrap",
                       }}
                     >
-                      {e.startDate} – {e.current ? t(language, "current") : e.endDate}
+                      {formatPeriod(e.startDate, e.current ? t(language, "current") : e.endDate)}
                     </span>
                   </div>
                   <div
@@ -260,8 +263,7 @@ export function UbudTemplate({ data, showHeader = true, sectionOrder, language =
                     }}
                   >
                     <strong style={{ fontSize: "9.5pt", color: "#0f172a" }}>
-                      {ed.degree}
-                      {ed.field ? `, ${ed.field}` : ""}
+                      {formatEducationTitle(ed)}
                     </strong>
                     <span
                       style={{
@@ -272,7 +274,7 @@ export function UbudTemplate({ data, showHeader = true, sectionOrder, language =
                         whiteSpace: "nowrap",
                       }}
                     >
-                      {ed.startDate} – {ed.endDate}
+                      {formatPeriod(ed.startDate, ed.endDate)}
                     </span>
                   </div>
                   <div
@@ -327,7 +329,7 @@ export function UbudTemplate({ data, showHeader = true, sectionOrder, language =
                         whiteSpace: "nowrap",
                       }}
                     >
-                      {item.startDate} – {item.endDate}
+                      {formatPeriod(item.startDate, item.endDate)}
                     </span>
                   </div>
                   <div
@@ -383,7 +385,7 @@ export function UbudTemplate({ data, showHeader = true, sectionOrder, language =
                         whiteSpace: "nowrap",
                       }}
                     >
-                      {item.startDate} – {item.endDate}
+                      {formatPeriod(item.startDate, item.endDate)}
                     </span>
                   </div>
                   <div

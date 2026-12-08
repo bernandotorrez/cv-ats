@@ -1,6 +1,7 @@
 import type { CvData } from "@/lib/cv-types";
 import { t, type CvUiLang } from "@/lib/cv-translations";
 import type { SectionDef } from "../editor/SectionsNav";
+import { formatEducationTitle, formatPeriod } from "@/lib/cv-format";
 
 interface Props {
   data: CvData;
@@ -119,7 +120,9 @@ export function MalangTemplate({ data, showHeader = true, sectionOrder, language
                 {languages.map((l) => (
                   <div key={l.id} style={{ marginBottom: 4 }}>
                     <strong style={{ color: "#0f172a" }}>{l.name}</strong>
-                    <span style={{ color: "#64748b", marginLeft: 4 }}>({l.level})</span>
+                    {l.level ? (
+                      <span style={{ color: "#64748b", marginLeft: 4 }}>({l.level})</span>
+                    ) : null}
                   </div>
                 ))}
               </div>
@@ -138,7 +141,7 @@ export function MalangTemplate({ data, showHeader = true, sectionOrder, language
                   <div key={c.id} style={{ marginBottom: 6 }}>
                     <div style={{ fontWeight: 600, color: "#0f172a" }}>{c.name}</div>
                     <div style={{ fontSize: "7.5pt", color: "#64748b" }}>
-                      {c.issuer} • {c.date}
+                      {[c.issuer, c.date].filter(Boolean).join(" • ")}
                     </div>
                   </div>
                 ))}
@@ -203,7 +206,7 @@ export function MalangTemplate({ data, showHeader = true, sectionOrder, language
                         whiteSpace: "nowrap",
                       }}
                     >
-                      {e.startDate} – {e.current ? t(language, "current") : e.endDate}
+                      {formatPeriod(e.startDate, e.current ? t(language, "current") : e.endDate)}
                     </span>
                   </div>
                   <div
@@ -250,8 +253,7 @@ export function MalangTemplate({ data, showHeader = true, sectionOrder, language
                     }}
                   >
                     <strong style={{ fontSize: "9.5pt", color: "#0f172a" }}>
-                      {ed.degree}
-                      {ed.field ? `, ${ed.field}` : ""}
+                      {formatEducationTitle(ed)}
                     </strong>
                     <span
                       style={{
@@ -262,7 +264,7 @@ export function MalangTemplate({ data, showHeader = true, sectionOrder, language
                         whiteSpace: "nowrap",
                       }}
                     >
-                      {ed.startDate} – {ed.endDate}
+                      {formatPeriod(ed.startDate, ed.endDate)}
                     </span>
                   </div>
                   <div
@@ -317,7 +319,7 @@ export function MalangTemplate({ data, showHeader = true, sectionOrder, language
                         whiteSpace: "nowrap",
                       }}
                     >
-                      {item.startDate} – {item.endDate}
+                      {formatPeriod(item.startDate, item.endDate)}
                     </span>
                   </div>
                   <div
@@ -373,7 +375,7 @@ export function MalangTemplate({ data, showHeader = true, sectionOrder, language
                         whiteSpace: "nowrap",
                       }}
                     >
-                      {item.startDate} – {item.endDate}
+                      {formatPeriod(item.startDate, item.endDate)}
                     </span>
                   </div>
                   <div

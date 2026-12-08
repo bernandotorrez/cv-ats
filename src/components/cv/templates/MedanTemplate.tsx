@@ -2,6 +2,7 @@ import type { CvData } from "@/lib/cv-types";
 import { t, type CvUiLang } from "@/lib/cv-translations";
 import type { SectionDef } from "../editor/SectionsNav";
 import { Section } from "./Section";
+import { formatEducationTitle, formatLanguage, formatPeriod } from "@/lib/cv-format";
 
 interface Props {
   data: CvData;
@@ -61,7 +62,7 @@ export function MedanTemplate({ data, showHeader = true, sectionOrder, language 
                   >
                     <strong style={{ fontSize: "10.5pt" }}>{e.position}</strong>
                     <span style={{ fontSize: "9pt", color: "#666" }}>
-                      {e.startDate} – {e.current ? t(language, "current") : e.endDate}
+                      {formatPeriod(e.startDate, e.current ? t(language, "current") : e.endDate)}
                     </span>
                   </div>
                   <div style={{ fontSize: "10pt", color: "#444", marginBottom: 3 }}>
@@ -99,12 +100,9 @@ export function MedanTemplate({ data, showHeader = true, sectionOrder, language 
                       alignItems: "baseline",
                     }}
                   >
-                    <strong style={{ fontSize: "10.5pt" }}>
-                      {ed.degree}
-                      {ed.field ? `, ${ed.field}` : ""}
-                    </strong>
+                    <strong style={{ fontSize: "10.5pt" }}>{formatEducationTitle(ed)}</strong>
                     <span style={{ fontSize: "9pt", color: "#666" }}>
-                      {ed.startDate} – {ed.endDate}
+                      {formatPeriod(ed.startDate, ed.endDate)}
                     </span>
                   </div>
                   <div style={{ fontSize: "10pt", color: "#444" }}>{ed.school}</div>
@@ -141,9 +139,7 @@ export function MedanTemplate({ data, showHeader = true, sectionOrder, language 
         if (languages.length > 0) {
           return (
             <Section key="languages" title={t(language, "languages")}>
-              <p style={{ fontSize: "10pt" }}>
-                {languages.map((l) => `${l.name} (${l.level})`).join(" • ")}
-              </p>
+              <p style={{ fontSize: "10pt" }}>{languages.map(formatLanguage).join(" • ")}</p>
             </Section>
           );
         }
@@ -155,7 +151,9 @@ export function MedanTemplate({ data, showHeader = true, sectionOrder, language 
             <Section key="certificate" title={t(language, "certificates")}>
               {certificates.map((c) => (
                 <div key={c.id} style={{ marginBottom: 4 }}>
-                  {c.name} — {c.issuer} <span style={{ color: "#555" }}>({c.date})</span>
+                  {c.name}
+                  {c.issuer ? ` — ${c.issuer}` : ""}
+                  {c.date ? <span style={{ color: "#555" }}>{` (${c.date})`}</span> : null}
                 </div>
               ))}
             </Section>
@@ -182,7 +180,7 @@ export function MedanTemplate({ data, showHeader = true, sectionOrder, language 
                   >
                     <strong style={{ fontSize: "10.5pt" }}>{item.position}</strong>
                     <span style={{ fontSize: "9pt", color: "#666" }}>
-                      {item.startDate} – {item.endDate}
+                      {formatPeriod(item.startDate, item.endDate)}
                     </span>
                   </div>
                   <div style={{ fontSize: "10pt", color: "#444", marginBottom: 3 }}>
@@ -224,7 +222,7 @@ export function MedanTemplate({ data, showHeader = true, sectionOrder, language 
                   >
                     <strong style={{ fontSize: "10.5pt" }}>{item.role}</strong>
                     <span style={{ fontSize: "9pt", color: "#666" }}>
-                      {item.startDate} – {item.endDate}
+                      {formatPeriod(item.startDate, item.endDate)}
                     </span>
                   </div>
                   <div style={{ fontSize: "10pt", color: "#444", marginBottom: 3 }}>
