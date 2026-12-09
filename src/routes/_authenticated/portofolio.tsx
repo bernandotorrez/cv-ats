@@ -1,7 +1,18 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useBlocker } from "@tanstack/react-router";
-import { ArrowLeft, Copy, ExternalLink, Eye, Link2 } from "lucide-react";
-import { useRef, useState } from "react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  Circle,
+  Copy,
+  ExternalLink,
+  Eye,
+  Link2,
+  Loader2,
+  PencilLine,
+} from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PortfolioEditor } from "@/components/cv/PortfolioEditor";
 import { PortfolioSite } from "@/components/cv/PortfolioSite";
 import { WhatsAppShare } from "@/components/share/WhatsAppShare";
@@ -19,7 +30,12 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useAuth } from "@/lib/auth-context";
 import { emptyCv, type CvData, type TemplateId } from "@/lib/cv-types";
-import { publicCvUrl, readPortfolioProjects } from "@/lib/portfolio";
+import {
+  portfolioReadiness,
+  publicCvUrl,
+  readPortfolioProjects,
+  type ReadinessItem,
+} from "@/lib/portfolio";
 
 export const Route = createFileRoute("/_authenticated/portofolio")({
   validateSearch: (search): { cvId?: string } =>
@@ -94,7 +110,8 @@ function PortfolioPage() {
           Portofolio saya
         </h1>
         <p className="mt-3 max-w-prose text-[#e8f2e8]">
-          Pilih CV untuk mengambil profil dan kontak, lalu tambahkan karya ke situs portofolio.
+          Tambahkan karya terbaikmu, cek pratinjau, lalu terbitkan. Profil dan kontak diambil
+          otomatis dari CV, dan semua perubahan tersimpan sendiri.
         </p>
       </header>
 
@@ -184,50 +201,65 @@ function PortfolioWorkspace({
   ) => void;
 }) {
   const [projects, setProjects] = useState(() => readPortfolioProjects(cv.portfolio_projects));
-  const [savedProjects, setSavedProjects] = useState(projects);
-  const [pending, setPending] = useState(false);
+  const [savedKey, setSavedKey] = useState(() => JSON.stringify(projects));
+  const [failedKey, setFailedKey] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const linkField = useRef<HTMLInputElement>(null);
-  const dirty = projects !== savedProjects;
+  const key = JSON.stringify(projects);
+  const dirty = key !== savedKey;
+  const busy = saving || publishing;
   const cvData = { ...emptyCv, ...(cv.data as unknown as CvData) };
+  const readiness = portfolioReadiness(cvData, projects);
   const shareUrl =
     publishAccess && cv.portfolio_published && cv.portfolio_token
       ? publicCvUrl("portfolio", cv.portfolio_token)
       : "";
 
+  const latest = useRef({ projects, key });
+  latest.current = { projects, key };
+  const onSavedRef = useRef(onSaved);
+  onSavedRef.current = onSaved;
+
   useBlocker({
     shouldBlockFn: () =>
-      pending ||
-      (dirty && !window.confirm("Ada perubahan yang belum disimpan. Tinggalkan halaman?")),
-    enableBeforeUnload: dirty || pending,
-    disabled: !dirty && !pending,
+      (dirty || busy) && !window.confirm("Perubahan terakhir belum tersimpan. Tinggalkan halaman?"),
+    enableBeforeUnload: dirty || busy,
+    disabled: !dirty && !busy,
   });
 
-  async function saveProjects() {
-    setPending(true);
-    setStatus("");
-    setError("");
+  const saveProjects = useCallback(async () => {
+    const { projects: snapshot, key: snapshotKey } = latest.current;
+    setSaving(true);
     try {
       const { error } = await supabase
         .from("cvs")
-        .update({ portfolio_projects: projects })
+        .update({ portfolio_projects: snapshot })
         .eq("id", cv.id)
         .select("id")
         .single();
       if (error) throw error;
-      onSaved({ portfolio_projects: projects });
-      setSavedProjects(projects);
-      setStatus("Karya tersimpan.");
+      onSavedRef.current({ portfolio_projects: snapshot });
+      setSavedKey(snapshotKey);
+      setFailedKey("");
     } catch {
-      setError("Karya gagal disimpan. Coba lagi.");
+      setFailedKey(snapshotKey);
     } finally {
-      setPending(false);
+      setSaving(false);
     }
-  }
+  }, [cv.id]);
+
+  useEffect(() => {
+    if (!dirty || busy || key === failedKey) return;
+    const timer = window.setTimeout(() => void saveProjects(), 1200);
+    return () => window.clearTimeout(timer);
+  }, [dirty, busy, key, failedKey, saveProjects]);
 
   async function setPublication(publish: boolean) {
-    setPending(true);
+    const snapshotKey = key;
+    setPublishing(true);
     setStatus("");
     setError("");
     try {
@@ -240,7 +272,7 @@ function PortfolioWorkspace({
         .single();
       if (error) throw error;
       onSaved({ ...data, ...(publish && { portfolio_projects: projects }) });
-      if (publish) setSavedProjects(projects);
+      if (publish) setSavedKey(snapshotKey);
       setStatus(
         publish ? "Portofolio terbit. Tautan siap dibagikan." : "Tautan portofolio dinonaktifkan.",
       );
@@ -251,7 +283,7 @@ function PortfolioWorkspace({
           : "Gagal menonaktifkan tautan. Coba lagi.",
       );
     } finally {
-      setPending(false);
+      setPublishing(false);
     }
   }
 
@@ -267,113 +299,242 @@ function PortfolioWorkspace({
     }
   }
 
+  const saveState: SaveState = saving
+    ? "saving"
+    : dirty && key === failedKey
+      ? "error"
+      : dirty
+        ? "pending"
+        : "saved";
+
   return (
-    <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <PortfolioEditor projects={projects} onChange={setProjects} disabled={pending} />
-      <section
-        aria-labelledby="portfolio-actions"
-        className="portfolio-editor min-w-0 space-y-4 rounded-2xl border bg-white p-4 sm:p-5"
-      >
-        <h2 id="portfolio-actions" className="font-display text-lg font-bold">
-          Pratinjau dan bagikan
-        </h2>
-        <p className="text-sm leading-relaxed text-gray-700">
-          {shareUrl
-            ? "Tautan aktif. Perubahan tampil di situs setelah disimpan."
-            : "Pratinjau dan simpan karya sebelum menerbitkan situs."}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button disabled={!dirty || pending} onClick={() => void saveProjects()}>
-            Simpan karya
-          </Button>
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="outline">
-                <Eye aria-hidden="true" /> Pratinjau situs
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="portfolio-preview max-h-[90dvh] w-[96vw] max-w-6xl gap-0 overflow-y-auto rounded-xl p-0 data-[state=open]:animate-none data-[state=closed]:animate-none">
-              <DialogHeader className="p-4 pr-16 text-left">
-                <DialogTitle>Pratinjau portofolio</DialogTitle>
-                <DialogDescription>Tampilan situs dengan isi editor saat ini.</DialogDescription>
-              </DialogHeader>
-              <PortfolioSite
-                cvData={cvData}
-                title={cv.title}
-                templateId={cv.template_id as TemplateId}
-                projects={projects}
-              />
-            </DialogContent>
-          </Dialog>
-        </div>
-        {shareUrl ? (
-          <div className="space-y-3 border-t pt-4">
-            <label className="block text-sm font-semibold">
-              Tautan publik
-              <Input
-                readOnly
-                ref={linkField}
-                value={shareUrl}
-                onFocus={(event) => event.currentTarget.select()}
-              />
-            </label>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => void copy()}>
-                <Copy aria-hidden="true" /> Salin tautan
-              </Button>
-              <Button asChild variant="outline" className="min-h-11">
-                <a href={shareUrl} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink aria-hidden="true" /> Buka situs
-                </a>
-              </Button>
-              <WhatsAppShare portfolio shareUrl={shareUrl} fullName={cvData.personal.fullName} />
-            </div>
-            <Button variant="outline" disabled={pending} onClick={() => void setPublication(false)}>
-              Nonaktifkan tautan portofolio
+    <div className="space-y-4">
+      <div className="portfolio-editor flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white px-4 py-3">
+        <SaveIndicator
+          state={saveState}
+          live={Boolean(shareUrl)}
+          retry={() => void saveProjects()}
+        />
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline">
+              <Eye aria-hidden="true" /> Pratinjau situs
             </Button>
-          </div>
-        ) : publishAccess ? (
-          <Button disabled={pending} onClick={() => void setPublication(true)}>
-            <Link2 aria-hidden="true" /> Terbitkan portofolio
-          </Button>
-        ) : publishAccess === false ? (
-          <div className="space-y-3 border-t pt-4">
-            <p className="text-sm text-gray-700">
-              {cv.portfolio_published
-                ? "Tautan publik dijeda. Aktifkan paket Starter atau lebih tinggi untuk membagikannya kembali."
-                : "Publikasi dan tautan portofolio tersedia mulai paket Starter."}
-            </p>
-            <Button asChild variant="outline" className="min-h-11">
-              <Link to="/harga">Lihat paket Starter</Link>
-            </Button>
-            {cv.portfolio_published && (
-              <Button
-                variant="outline"
-                disabled={pending}
-                onClick={() => void setPublication(false)}
-              >
-                Nonaktifkan tautan portofolio
+          </DialogTrigger>
+          <DialogContent className="portfolio-preview max-h-[90dvh] w-[96vw] max-w-6xl gap-0 overflow-y-auto rounded-xl p-0 data-[state=open]:animate-none data-[state=closed]:animate-none">
+            <DialogHeader className="p-4 pr-16 text-left">
+              <DialogTitle>Pratinjau portofolio</DialogTitle>
+              <DialogDescription>Tampilan situs dengan isi editor saat ini.</DialogDescription>
+            </DialogHeader>
+            <PortfolioSite
+              cvData={cvData}
+              title={cv.title}
+              templateId={cv.template_id as TemplateId}
+              projects={projects}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <PortfolioEditor projects={projects} onChange={setProjects} disabled={publishing} />
+        <div className="min-w-0 space-y-4 lg:sticky lg:top-20">
+          <ReadinessPanel cvId={cv.id} items={readiness} />
+          <section
+            aria-labelledby="portfolio-actions"
+            className="portfolio-editor min-w-0 space-y-4 rounded-2xl border bg-white p-4 sm:p-5"
+          >
+            <h2 id="portfolio-actions" className="font-display text-lg font-bold">
+              {shareUrl ? "Bagikan portofolio" : "Terbitkan portofolio"}
+            </h2>
+            {shareUrl ? (
+              <div className="space-y-3">
+                <p className="text-sm leading-relaxed text-gray-700">
+                  Situs aktif. Setiap perubahan yang tersimpan langsung tampil.
+                </p>
+                <label className="block text-sm font-semibold">
+                  Tautan publik
+                  <Input
+                    readOnly
+                    ref={linkField}
+                    value={shareUrl}
+                    onFocus={(event) => event.currentTarget.select()}
+                  />
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <Button onClick={() => void copy()}>
+                    <Copy aria-hidden="true" /> Salin tautan
+                  </Button>
+                  <Button asChild variant="outline" className="min-h-11">
+                    <a href={shareUrl} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink aria-hidden="true" /> Buka situs
+                    </a>
+                  </Button>
+                  <WhatsAppShare
+                    portfolio
+                    shareUrl={shareUrl}
+                    fullName={cvData.personal.fullName}
+                  />
+                </div>
+                <Button
+                  variant="ghost"
+                  className="text-gray-700"
+                  disabled={busy}
+                  onClick={() => void setPublication(false)}
+                >
+                  Nonaktifkan tautan
+                </Button>
+              </div>
+            ) : publishAccess ? (
+              <div className="space-y-3">
+                <p className="text-sm leading-relaxed text-gray-700">
+                  Cek pratinjau dulu, lalu terbitkan untuk mendapatkan tautan yang bisa dibagikan ke
+                  rekruter.
+                </p>
+                <Button disabled={busy} onClick={() => void setPublication(true)}>
+                  <Link2 aria-hidden="true" />{" "}
+                  {publishing ? "Menerbitkan…" : "Terbitkan portofolio"}
+                </Button>
+              </div>
+            ) : publishAccess === false ? (
+              <div className="space-y-3">
+                <p className="text-sm text-gray-700">
+                  {cv.portfolio_published
+                    ? "Tautan publik dijeda. Aktifkan paket Starter atau lebih tinggi untuk membagikannya kembali."
+                    : "Karya tetap tersimpan. Publikasi dan tautan portofolio tersedia mulai paket Starter."}
+                </p>
+                <Button asChild variant="outline" className="min-h-11">
+                  <Link to="/harga">Lihat paket Starter</Link>
+                </Button>
+                {cv.portfolio_published && (
+                  <Button
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => void setPublication(false)}
+                  >
+                    Nonaktifkan tautan portofolio
+                  </Button>
+                )}
+              </div>
+            ) : retryAccess ? (
+              <Button variant="outline" onClick={retryAccess}>
+                Cek ulang paket
               </Button>
+            ) : (
+              <p role="status" className="text-sm text-gray-700">
+                Memeriksa paket…
+              </p>
             )}
-          </div>
-        ) : retryAccess ? (
-          <Button variant="outline" onClick={retryAccess}>
-            Cek ulang paket
-          </Button>
-        ) : (
-          <p role="status" className="text-sm text-gray-700">
-            Memeriksa paket…
-          </p>
-        )}
-        <div role="status" className="text-sm text-green-800">
-          {status}
+            <div role="status" className="text-sm text-green-800 empty:hidden">
+              {status}
+            </div>
+            {error && (
+              <p role="alert" className="text-sm text-red-800">
+                {error}
+              </p>
+            )}
+          </section>
         </div>
-        {error && (
-          <p role="alert" className="text-sm text-red-800">
-            {error}
-          </p>
-        )}
-      </section>
+      </div>
     </div>
+  );
+}
+
+type SaveState = "saving" | "pending" | "saved" | "error";
+
+function SaveIndicator({
+  state,
+  live,
+  retry,
+}: {
+  state: SaveState;
+  live: boolean;
+  retry: () => void;
+}) {
+  return (
+    <div role="status" className="flex min-h-11 flex-wrap items-center gap-2 text-sm">
+      {state === "error" ? (
+        <>
+          <AlertCircle className="size-4 text-red-700" aria-hidden="true" />
+          <span className="font-semibold text-red-800">Gagal menyimpan.</span>
+          <Button variant="outline" size="sm" onClick={retry}>
+            Coba lagi
+          </Button>
+        </>
+      ) : state === "saved" ? (
+        <>
+          <CheckCircle2 className="size-4 text-green-700" aria-hidden="true" />
+          <span className="text-gray-800">
+            Tersimpan otomatis{live ? " · tampil di situs" : ""}
+          </span>
+        </>
+      ) : (
+        <>
+          <Loader2
+            className="size-4 animate-spin text-gray-600 motion-reduce:animate-none"
+            aria-hidden="true"
+          />
+          <span className="text-gray-700">Menyimpan…</span>
+        </>
+      )}
+    </div>
+  );
+}
+
+function ReadinessPanel({ cvId, items }: { cvId: string; items: ReadinessItem[] }) {
+  const done = items.filter((item) => item.done).length;
+  const missingCv = items.some((item) => !item.done && item.source === "cv");
+  return (
+    <section
+      aria-labelledby="portfolio-readiness"
+      className="portfolio-editor min-w-0 rounded-2xl border bg-white p-4 sm:p-5"
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 id="portfolio-readiness" className="font-display text-lg font-bold">
+          Kesiapan situs
+        </h2>
+        <span className="text-sm font-semibold tabular-nums text-green-900">
+          {done}/{items.length}
+        </span>
+      </div>
+      <div
+        className="mt-3 h-2 overflow-hidden rounded-full bg-gray-200"
+        role="progressbar"
+        aria-label="Kesiapan situs portofolio"
+        aria-valuemin={0}
+        aria-valuemax={items.length}
+        aria-valuenow={done}
+      >
+        <div
+          className="h-full rounded-full bg-green-700 transition-[width] motion-reduce:transition-none"
+          style={{ width: `${(done / items.length) * 100}%` }}
+        />
+      </div>
+      <ul className="mt-4 space-y-2 text-sm">
+        {items.map((item) => (
+          <li key={item.key} className="flex items-start gap-2">
+            {item.done ? (
+              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-green-700" aria-hidden="true" />
+            ) : (
+              <Circle className="mt-0.5 size-4 shrink-0 text-gray-500" aria-hidden="true" />
+            )}
+            <span className={item.done ? "text-gray-700" : "font-medium text-gray-900"}>
+              {item.label}
+              <span className="sr-only">{item.done ? " (sudah)" : " (belum)"}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {missingCv && (
+        <Button asChild variant="outline" size="sm" className="mt-4 min-h-11">
+          <Link to="/cv/$id" params={{ id: cvId }}>
+            <PencilLine aria-hidden="true" /> Lengkapi profil di CV
+          </Link>
+        </Button>
+      )}
+      <p className="mt-3 text-xs leading-relaxed text-gray-600">
+        Profil, keahlian, pengalaman, dan kontak diambil dari CV yang dipilih.
+      </p>
+    </section>
   );
 }

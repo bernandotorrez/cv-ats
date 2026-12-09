@@ -162,26 +162,40 @@ export function PortfolioSite({ cvData, title, templateId, projects, publication
                 Karya pilihan
               </h2>
               <div className="folio-works">
-                {featuredProjects.map((project) => {
+                {featuredProjects.map((project, index) => {
                   const href = projectUrl(project.url);
+                  const meta = [project.role, project.year].filter((value) => value.trim());
                   return (
                     <article key={project.id} className="folio-work">
-                      <h3>
-                        {href ? (
-                          <a
-                            href={href}
-                            target={publication ? undefined : "_blank"}
-                            rel={publication ? undefined : "noopener noreferrer"}
-                          >
-                            {project.title}
-                            <ArrowUpRight aria-hidden="true" />
-                          </a>
-                        ) : (
-                          project.title
+                      <span className="folio-work-index" aria-hidden="true">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <div className="min-w-0">
+                        {meta.length > 0 && <p className="folio-work-meta">{meta.join(" · ")}</p>}
+                        <h3>
+                          {href ? (
+                            <a
+                              href={href}
+                              target={publication ? undefined : "_blank"}
+                              rel={publication ? undefined : "noopener noreferrer"}
+                            >
+                              {project.title}
+                              <ArrowUpRight aria-hidden="true" />
+                            </a>
+                          ) : (
+                            project.title
+                          )}
+                        </h3>
+                        {project.description && <p>{project.description}</p>}
+                        {project.tags.length > 0 && (
+                          <ul className="folio-tags" aria-label={`Tag ${project.title}`}>
+                            {project.tags.map((tag) => (
+                              <li key={tag}>{tag}</li>
+                            ))}
+                          </ul>
                         )}
-                      </h3>
-                      {project.description && <p>{project.description}</p>}
-                      {href && <small>{new URL(href).hostname}</small>}
+                        {href && <small>{new URL(href).hostname.replace(/^www\./, "")}</small>}
+                      </div>
                     </article>
                   );
                 })}
