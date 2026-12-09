@@ -20,6 +20,7 @@ import {
   Mail,
   Maximize2,
   Mic,
+  Palette,
   QrCode,
   RefreshCw,
   Rocket,
@@ -76,6 +77,50 @@ type Release = {
 const changelog: Release[] = [
   {
     version: APP_VERSION,
+    date: "9 Desember 2026",
+    title: "Portofolio Baru dengan 4 Desain & 2 Template CV Baru",
+    summary:
+      "Portofolio kini punya halaman sendiri yang lebih mudah dikelola: simpan otomatis, karya bisa diurutkan, dan ada 6 desain situs untuk dipilih, termasuk gaya neobrutalism. Foto, bio, kontak, dan total pengalaman kerjamu tampil di bagian atas, dan ada 4 template CV baru: Solo yang ATS-friendly, Lombok yang kreatif, serta Kupang dan Cirebon bergaya neobrutalism. Plus penjelajah Formasi CPNS 2026 untuk memetakan peluang lolos.",
+    highlights: [
+      {
+        icon: Palette,
+        type: "Fitur baru",
+        short: "6 desain situs portofolio",
+        text: "Pilih tampilan portofolio yang paling cocok dengan bidangmu: Hutan (editorial, hijau tua), Kertas (minimalis hitam-putih), Senja (hangat bernuansa terakota), Malam (mode gelap modern), Pop (neobrutalism kuning mustard dengan garis hitam tebal), atau Retro (kartu bergaya jendela jadul). Pilihan langsung terlihat di pratinjau dan situs yang sudah terbit, dan bisa diganti kapan saja.",
+      },
+      {
+        icon: FileText,
+        type: "Fitur baru",
+        short: "4 template CV baru",
+        text: "Empat template CV baru. Solo: satu kolom dengan header terpusat dan aksen marun, teks polos sehingga aman dibaca ATS, cocok untuk hukum, keuangan, dan pemerintahan. Lombok: header navy dengan aksen coral, label periode berwarna, dan sidebar keahlian bertingkat untuk marketing, startup, dan tech. Kupang: gaya neobrutalism dengan header kuning mustard, garis hitam tebal, dan bayangan tegas. Cirebon: gaya Retro UI, setiap bagian tampil seperti jendela aplikasi jadul. Semuanya bisa diunduh sebagai PDF maupun Word.",
+      },
+      {
+        icon: Sparkles,
+        type: "Peningkatan",
+        short: "Kelola portofolio lebih mudah",
+        text: "Portofolio dipisah dari editor CV ke halaman sendiri. Karya tersimpan otomatis, bisa dinaikkan atau diturunkan urutannya, dan karya yang terhapus bisa diurungkan. Setiap karya kini bisa diberi peran, tahun, dan tag, dan tautan tanpa https:// dilengkapi otomatis. Panel Kesiapan situs menunjukkan apa yang masih kurang, dari foto profil sampai jumlah karya.",
+      },
+      {
+        icon: BadgeCheck,
+        type: "Peningkatan",
+        short: "Hero portofolio dengan foto & bio",
+        text: "Bagian atas situs portofolio kini menampilkan foto profil dari CV, nama, posisi, bio singkat dari ringkasan profil, nomor HP, email, dan total pengalaman kerja yang dihitung otomatis dari riwayat kerja. Rekruter langsung kenal kamu sebelum melihat karya. Menerbitkan situs portofolio dan tautan publiknya tersedia mulai paket Starter.",
+      },
+      {
+        icon: BarChart3,
+        type: "Fitur baru",
+        short: "Penjelajah Formasi CPNS 2026",
+        text: "Halaman Formasi CPNS 2026 menggabungkan data seluruh instansi dengan filter lengkap, tabel rasio formasi dibanding jumlah pelamar, dan tingkat persaingan di setiap kementerian, sehingga kamu bisa memilih formasi dengan peluang terbaik.",
+      },
+      {
+        icon: Wrench,
+        type: "Perbaikan",
+        text: "Review CV dengan AI kini memberi skor yang lebih konsisten. Pemisah kosong di bagian pendidikan, sertifikat, periode, dan bahasa tidak lagi muncul di CV. Header di layar desktop tidak lagi terpotong, dan posisi scroll tetap terjaga saat memakai filter.",
+      },
+    ],
+  },
+  {
+    version: "v1.13.0-live",
     date: "21 November 2026",
     title: "Panduan CV Bagus: Progress & Checklist di Editor",
     summary:
@@ -607,7 +652,7 @@ function ChangelogPage() {
           <>
             Semua fitur baru, peningkatan, dan perbaikan CV Pintar tercatat di sini.{" "}
             <strong className="font-semibold text-gray-900">
-              Terbaru: tryout SKD CPNS makin lengkap dan modul belajar gratis.
+              Terbaru: 6 desain portofolio dan 4 template CV baru, termasuk gaya neobrutalism.
             </strong>
           </>
         }
