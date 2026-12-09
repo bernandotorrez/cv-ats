@@ -6,7 +6,7 @@ import { PortfolioSite } from "@/components/cv/PortfolioSite";
 import { supabase } from "@/integrations/supabase/client";
 import { emptyCv, type CvData, type TemplateId } from "@/lib/cv-types";
 import type { Json } from "@/integrations/supabase/types";
-import { readPortfolioProjects } from "@/lib/portfolio";
+import { readPortfolioProjects, readPortfolioTheme } from "@/lib/portfolio";
 import { buildSeo } from "@/lib/seo";
 
 interface SharedPortfolioRow {
@@ -14,7 +14,7 @@ interface SharedPortfolioRow {
   user_id: string | null;
   title: string;
   template_id: string;
-  data: CvData & { projects?: Json; cv_share_token?: string | null };
+  data: CvData & { projects?: Json; portfolio_theme?: string; cv_share_token?: string | null };
   created_at: string;
   updated_at: string;
 }
@@ -39,12 +39,18 @@ export const Route = createFileRoute("/portfolio/$token")({
 
     if (error || !data) throw notFound();
 
-    const { projects, cv_share_token: cvShareToken, ...profile } = data.data;
+    const {
+      projects,
+      portfolio_theme: portfolioTheme,
+      cv_share_token: cvShareToken,
+      ...profile
+    } = data.data;
     const cvData = { ...emptyCv, ...profile };
 
     return {
       title: data.title,
       templateId: data.template_id as TemplateId,
+      theme: readPortfolioTheme(portfolioTheme),
       cvData,
       projects: readPortfolioProjects(projects),
       createdAt: data.created_at,
@@ -84,6 +90,7 @@ function SharePage() {
   const {
     title,
     templateId,
+    theme,
     cvData,
     projects,
     createdAt,
@@ -106,6 +113,7 @@ function SharePage() {
     <PortfolioSite
       title={title}
       templateId={templateId}
+      theme={theme}
       cvData={cvData}
       projects={projects}
       publication={{ token, cvShareToken, updated: updatedAt || createdAt, cvId, userId }}

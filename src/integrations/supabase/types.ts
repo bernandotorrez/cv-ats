@@ -191,6 +191,7 @@ export type Database = {
           data: Json;
           portfolio_projects: Json;
           portfolio_published: boolean;
+          portfolio_theme: string;
           portfolio_token: string | null;
           id: string;
           share_enabled: boolean;
@@ -206,6 +207,7 @@ export type Database = {
           data?: Json;
           portfolio_projects?: Json;
           portfolio_published?: boolean;
+          portfolio_theme?: string;
           portfolio_token?: string | null;
           id?: string;
           share_enabled?: boolean;
@@ -221,6 +223,7 @@ export type Database = {
           data?: Json;
           portfolio_projects?: Json;
           portfolio_published?: boolean;
+          portfolio_theme?: string;
           portfolio_token?: string | null;
           id?: string;
           share_enabled?: boolean;

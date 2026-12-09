@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
+  ArrowUpRight,
   Award,
   BriefcaseBusiness,
   Check,
@@ -15,7 +16,7 @@ import {
   Mail,
   MapPin,
   Phone,
-  ArrowUpRight,
+  Sparkles,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -23,19 +24,26 @@ import { toast } from "sonner";
 
 import { WhatsAppShare } from "@/components/share/WhatsAppShare";
 import { CvPreview, cvPrintStyles } from "@/components/cv/CvPreview";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import "@/components/cv/portfolio.css";
 import { supabase } from "@/integrations/supabase/client";
 import { downloadPdf } from "@/lib/cv-export";
 import { type CvData, type CvExperience, type TemplateId } from "@/lib/cv-types";
-import { projectUrl, publicCvUrl, type PortfolioProject } from "@/lib/portfolio";
+import {
+  formatExperience,
+  projectUrl,
+  publicCvUrl,
+  shortBio,
+  totalExperienceMonths,
+  type PortfolioProject,
+  type PortfolioTheme,
+} from "@/lib/portfolio";
 
 type Props = {
   cvData: CvData;
   title: string;
   projects: PortfolioProject[];
   templateId: TemplateId;
+  theme?: PortfolioTheme;
   publication?: {
     token: string;
     cvShareToken?: string | null;
@@ -45,8 +53,16 @@ type Props = {
   };
 };
 
-export function PortfolioSite({ cvData, title, templateId, projects, publication }: Props) {
-  const fullName = cvData.personal.fullName;
+export function PortfolioSite({
+  cvData,
+  title,
+  templateId,
+  projects,
+  theme = "hutan",
+  publication,
+}: Props) {
+  const { personal } = cvData;
+  const fullName = personal.fullName;
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const shareUrl = publication ? publicCvUrl("portfolio", publication.token) : "";
@@ -61,6 +77,11 @@ export function PortfolioSite({ cvData, title, templateId, projects, publication
   const topSkills = cvData.skills.slice(0, 12);
   const featuredExperiences = cvData.experiences.slice(0, 3);
   const contactLinks = getContactLinks(cvData);
+  const facts = getQuickFacts(cvData);
+  const bio = personal.summary?.trim();
+  const heroBio = shortBio(bio);
+  const experience = formatExperience(totalExperienceMonths(cvData.experiences));
+  const showAbout = Boolean((bio && heroBio.truncated) || facts.length > 0);
 
   const handlePrint = async () => {
     if (downloading) return;
@@ -94,7 +115,7 @@ export function PortfolioSite({ cvData, title, templateId, projects, publication
   };
 
   return (
-    <div className="folio">
+    <div className="folio" data-theme={theme}>
       <style>{cvPrintStyles}</style>
       {publication && (
         <header className="folio-bar print:hidden">
@@ -103,6 +124,7 @@ export function PortfolioSite({ cvData, title, templateId, projects, publication
               <FileText aria-hidden="true" /> CV Pintar
             </Link>
             <nav aria-label="Bagian portofolio">
+              {showAbout && <a href="#tentang">Tentang</a>}
               {featuredProjects.length > 0 && <a href="#karya">Karya</a>}
               {contactLinks.length > 0 && <a href="#kontak">Kontak</a>}
               {publication.cvShareToken && (
@@ -116,46 +138,122 @@ export function PortfolioSite({ cvData, title, templateId, projects, publication
       )}
       <section className="folio-hero print:hidden" aria-labelledby="profile-name">
         <div className="folio-wrap folio-hero-inner">
-          <div>
-            <p className="folio-kicker">Portofolio</p>
-            <h1 id="profile-name">{name}</h1>
-            {cvData.personal.headline && <p className="folio-role">{cvData.personal.headline}</p>}
-            {cvData.personal.location && (
-              <p className="folio-location">
-                <MapPin aria-hidden="true" />
-                {cvData.personal.location}
-              </p>
-            )}
-            <div className="folio-actions">
-              {featuredProjects.length > 0 && (
-                <a className="folio-primary" href="#karya">
-                  Lihat karya <ArrowRight aria-hidden="true" />
-                </a>
-              )}
-              {publication && (
-                <button
-                  type="button"
-                  className="folio-secondary"
-                  onClick={handlePrint}
-                  disabled={downloading}
-                >
-                  {downloading ? <Loader2 aria-hidden="true" /> : <Download aria-hidden="true" />}
-                  {downloading ? "Menyiapkan PDF…" : "Unduh CV"}
-                </button>
-              )}
-            </div>
-          </div>
-          <div className="folio-portrait" aria-hidden="true">
-            {cvData.personal.photoUrl ? (
-              <img src={cvData.personal.photoUrl} alt="" />
+          <div className="folio-portrait">
+            {personal.photoUrl ? (
+              <img src={personal.photoUrl} alt={`Foto ${name}`} />
             ) : (
-              <span>{initials}</span>
+              <span aria-hidden="true">{initials}</span>
+            )}
+          </div>
+          <p className="folio-kicker">Portofolio</p>
+          <h1 id="profile-name">{name}</h1>
+          {personal.headline && <p className="folio-role">{personal.headline}</p>}
+          {heroBio.text && <p className="folio-hero-bio">{heroBio.text}</p>}
+          {(personal.phone || personal.email || personal.location) && (
+            <ul className="folio-hero-contact" aria-label="Kontak">
+              {personal.phone && (
+                <li>
+                  <a href={`tel:${personal.phone.replace(/[^\d+]/g, "")}`}>
+                    <Phone aria-hidden="true" />
+                    {personal.phone}
+                  </a>
+                </li>
+              )}
+              {personal.email && (
+                <li>
+                  <a href={`mailto:${personal.email}`}>
+                    <Mail aria-hidden="true" />
+                    {personal.email}
+                  </a>
+                </li>
+              )}
+              {personal.location && (
+                <li>
+                  <span>
+                    <MapPin aria-hidden="true" />
+                    {personal.location}
+                  </span>
+                </li>
+              )}
+            </ul>
+          )}
+          {(experience || featuredProjects.length > 0) && (
+            <dl className="folio-stats">
+              {experience && (
+                <div>
+                  <dt>Pengalaman kerja</dt>
+                  <dd>
+                    {experience.value} <span>{experience.unit}</span>
+                  </dd>
+                </div>
+              )}
+              {cvData.experiences.length > 0 && (
+                <div>
+                  <dt>Perusahaan</dt>
+                  <dd>
+                    {new Set(cvData.experiences.map((e) => e.company.trim()).filter(Boolean)).size}
+                  </dd>
+                </div>
+              )}
+              {featuredProjects.length > 0 && (
+                <div>
+                  <dt>Karya</dt>
+                  <dd>{featuredProjects.length}</dd>
+                </div>
+              )}
+            </dl>
+          )}
+          <div className="folio-actions">
+            {featuredProjects.length > 0 && (
+              <a className="folio-primary" href="#karya">
+                Lihat karya <ArrowRight aria-hidden="true" />
+              </a>
+            )}
+            {publication && (
+              <button
+                type="button"
+                className="folio-secondary"
+                onClick={handlePrint}
+                disabled={downloading}
+              >
+                {downloading ? <Loader2 aria-hidden="true" /> : <Download aria-hidden="true" />}
+                {downloading ? "Menyiapkan PDF…" : "Unduh CV"}
+              </button>
             )}
           </div>
         </div>
       </section>
+
+      {showAbout && (
+        <section
+          id="tentang"
+          tabIndex={-1}
+          className="folio-about print:hidden"
+          aria-labelledby="about-title"
+        >
+          <div className="folio-wrap folio-about-inner">
+            <h2 className="folio-heading" id="about-title">
+              Tentang saya
+            </h2>
+            <div className="min-w-0">
+              {bio && heroBio.truncated && <p className="folio-bio">{bio}</p>}
+              {facts.length > 0 && (
+                <dl className="folio-facts">
+                  {facts.map((fact) => (
+                    <div key={fact.label}>
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
       <div className="folio-wrap folio-body print:hidden">
-        <div className="min-w-0 space-y-9">
+        <div className="min-w-0 space-y-14">
           {featuredProjects.length > 0 && (
             <section id="karya" aria-labelledby="works-title" tabIndex={-1}>
               <h2 className="folio-heading" id="works-title">
@@ -186,7 +284,9 @@ export function PortfolioSite({ cvData, title, templateId, projects, publication
                             project.title
                           )}
                         </h3>
-                        {project.description && <p>{project.description}</p>}
+                        {project.description && (
+                          <p className="folio-work-desc">{project.description}</p>
+                        )}
                         {project.tags.length > 0 && (
                           <ul className="folio-tags" aria-label={`Tag ${project.title}`}>
                             {project.tags.map((tag) => (
@@ -194,7 +294,11 @@ export function PortfolioSite({ cvData, title, templateId, projects, publication
                             ))}
                           </ul>
                         )}
-                        {href && <small>{new URL(href).hostname.replace(/^www\./, "")}</small>}
+                        {href && (
+                          <small className="folio-work-host">
+                            {new URL(href).hostname.replace(/^www\./, "")}
+                          </small>
+                        )}
                       </div>
                     </article>
                   );
@@ -202,22 +306,17 @@ export function PortfolioSite({ cvData, title, templateId, projects, publication
               </div>
             </section>
           )}
-          {cvData.personal.summary && (
-            <section>
-              <h2 className="folio-heading">Tentang saya</h2>
-              <p className="folio-summary">{cvData.personal.summary}</p>
-            </section>
-          )}
+
           {topSkills.length > 0 && (
-            <PortfolioSection icon={Award} title="Keahlian utama">
-              <div className="flex flex-wrap gap-2">
+            <PortfolioSection icon={Sparkles} title="Keahlian utama">
+              <ul className="folio-tags folio-skills">
                 {topSkills.map((skill) => (
-                  <Badge key={skill.id} variant="outline" className="rounded-full px-3 py-1">
+                  <li key={skill.id}>
                     {skill.name}
-                    {skill.level ? ` - ${skill.level}` : ""}
-                  </Badge>
+                    {skill.level ? <span> · {skill.level}</span> : null}
+                  </li>
                 ))}
-              </div>
+              </ul>
             </PortfolioSection>
           )}
 
@@ -233,14 +332,14 @@ export function PortfolioSite({ cvData, title, templateId, projects, publication
 
           {cvData.educations.length > 0 && (
             <PortfolioSection icon={GraduationCap} title="Pendidikan">
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="folio-grid">
                 {cvData.educations.map((education) => (
-                  <div key={education.id} className="rounded-lg border border-border bg-card p-4">
-                    <p className="font-semibold text-foreground">{education.school}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                  <div key={education.id} className="folio-card">
+                    <p className="folio-card-title">{education.school}</p>
+                    <p className="folio-muted">
                       {[education.degree, education.field].filter(Boolean).join(" - ")}
                     </p>
-                    <p className="mt-2 text-xs font-medium text-primary">
+                    <p className="folio-date">
                       {formatDateRange(education.startDate, education.endDate)}
                     </p>
                   </div>
@@ -250,23 +349,21 @@ export function PortfolioSite({ cvData, title, templateId, projects, publication
           )}
 
           {(cvData.certificates.length > 0 || cvData.languages.length > 0) && (
-            <PortfolioSection icon={BadgeIcon} title="Sertifikat & bahasa">
-              <div className="grid gap-3 sm:grid-cols-2">
+            <PortfolioSection icon={Award} title="Sertifikat & bahasa">
+              <div className="folio-grid">
                 {cvData.certificates.map((certificate) => (
-                  <div key={certificate.id} className="rounded-lg border border-border bg-card p-4">
-                    <Award className="h-4 w-4 text-primary" aria-hidden />
-                    <p className="mt-3 font-semibold text-foreground">{certificate.name}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">{certificate.issuer}</p>
-                    {certificate.date && (
-                      <p className="mt-2 text-xs font-medium text-primary">{certificate.date}</p>
-                    )}
+                  <div key={certificate.id} className="folio-card">
+                    <Award className="folio-card-icon" aria-hidden />
+                    <p className="folio-card-title">{certificate.name}</p>
+                    <p className="folio-muted">{certificate.issuer}</p>
+                    {certificate.date && <p className="folio-date">{certificate.date}</p>}
                   </div>
                 ))}
                 {cvData.languages.map((language) => (
-                  <div key={language.id} className="rounded-lg border border-border bg-card p-4">
-                    <Languages className="h-4 w-4 text-primary" aria-hidden />
-                    <p className="mt-3 font-semibold text-foreground">{language.name}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">{language.level}</p>
+                  <div key={language.id} className="folio-card">
+                    <Languages className="folio-card-icon" aria-hidden />
+                    <p className="folio-card-title">{language.name}</p>
+                    <p className="folio-muted">{language.level}</p>
                   </div>
                 ))}
               </div>
@@ -280,7 +377,12 @@ export function PortfolioSite({ cvData, title, templateId, projects, publication
               <section id="kontak" tabIndex={-1}>
                 <h2>Kontak</h2>
                 {contactLinks.map((contact) => (
-                  <a className="folio-contact" key={contact.label} href={contact.href}>
+                  <a
+                    className="folio-contact"
+                    key={contact.label}
+                    href={contact.href}
+                    {...(contact.external && { target: "_blank", rel: "noopener noreferrer" })}
+                  >
                     <contact.icon aria-hidden="true" />
                     {contact.label}
                     <ArrowUpRight aria-hidden="true" />
@@ -292,10 +394,10 @@ export function PortfolioSite({ cvData, title, templateId, projects, publication
               <section>
                 <h2>Bagikan portofolio</h2>
                 <div className="folio-share">
-                  <Button variant="outline" onClick={handleCopyShareLink}>
+                  <button type="button" className="folio-btn" onClick={handleCopyShareLink}>
                     {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
                     {copied ? "Tersalin" : "Salin tautan"}
-                  </Button>
+                  </button>
                   <WhatsAppShare portfolio shareUrl={shareUrl} fullName={fullName} />
                 </div>
                 <p className="folio-updated">Diperbarui {formatDate(publication.updated)}</p>
@@ -334,13 +436,11 @@ function PortfolioSection({
 }) {
   return (
     <section className="folio-section">
-      <div className="mb-5 flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-          <Icon className="h-5 w-5" aria-hidden />
+      <div className="folio-section-head">
+        <span className="folio-section-icon">
+          <Icon aria-hidden />
         </span>
-        <div>
-          <h2 className="folio-heading">{title}</h2>
-        </div>
+        <h2 className="folio-heading">{title}</h2>
       </div>
       {children}
     </section>
@@ -349,25 +449,48 @@ function PortfolioSection({
 
 function ExperienceCard({ experience }: { experience: CvExperience }) {
   return (
-    <article className="rounded-lg border border-border bg-background p-4">
+    <article className="folio-card">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h3 className="font-display text-lg font-bold text-foreground">{experience.position}</h3>
-          <p className="mt-1 text-sm font-semibold text-primary">{experience.company}</p>
-          {experience.location && (
-            <p className="mt-1 text-xs text-muted-foreground">{experience.location}</p>
-          )}
+        <div className="min-w-0">
+          <h3 className="folio-card-title folio-card-title-lg">{experience.position}</h3>
+          <p className="folio-accent-text">{experience.company}</p>
+          {experience.location && <p className="folio-muted">{experience.location}</p>}
         </div>
-        <Badge variant="secondary" className="w-fit">
+        <span className="folio-pill">
           {formatDateRange(
             experience.startDate,
             experience.current ? "Sekarang" : experience.endDate,
           )}
-        </Badge>
+        </span>
       </div>
       {Boolean(experience.description) && <DescriptionBlock text={experience.description} />}
     </article>
   );
+}
+
+function getQuickFacts(data: CvData) {
+  const facts: { label: string; value: string }[] = [];
+  const current = data.experiences.find((item) => item.current) ?? data.experiences[0];
+  if (current?.position)
+    facts.push({
+      label: current.current ? "Saat ini" : "Terakhir",
+      value: [current.position, current.company].filter(Boolean).join(" di "),
+    });
+  const education = data.educations[0];
+  if (education?.school)
+    facts.push({
+      label: "Pendidikan",
+      value: [education.degree, education.school].filter(Boolean).join(", "),
+    });
+  if (data.languages.length > 0)
+    facts.push({
+      label: "Bahasa",
+      value: data.languages
+        .map((language) => language.name)
+        .filter(Boolean)
+        .join(", "),
+    });
+  return facts.filter((fact) => fact.value.trim());
 }
 
 function DescriptionBlock({ text }: { text: unknown }) {
@@ -380,7 +503,7 @@ function DescriptionBlock({ text }: { text: unknown }) {
   if (lines.length === 0) return null;
 
   if (lines.length <= 1) {
-    return <p className="mt-4 text-sm leading-7 text-muted-foreground">{rawText}</p>;
+    return <p className="folio-desc">{rawText}</p>;
   }
 
   const normalized = lines.map((line) => line.replace(/^[-•*]\s*/, "").replace(/^\d+[.)]\s*/, ""));
@@ -388,13 +511,7 @@ function DescriptionBlock({ text }: { text: unknown }) {
   const ListTag = isNumbered ? "ol" : "ul";
 
   return (
-    <ListTag
-      className={
-        isNumbered
-          ? "mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-muted-foreground"
-          : "mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-muted-foreground"
-      }
-    >
+    <ListTag className={`folio-desc ${isNumbered ? "list-decimal" : "list-disc"} space-y-1.5 pl-5`}>
       {normalized.map((line, index) => (
         <li key={`${line}-${index}`}>{line}</li>
       ))}
@@ -462,5 +579,3 @@ function formatDate(value?: string) {
 function formatDateRange(start?: string, end?: string) {
   return [start, end].filter(Boolean).join(" - ") || "Periode tidak dicantumkan";
 }
-
-const BadgeIcon = Award;

@@ -125,3 +125,138 @@ export function portfolioReadiness(cv: CvData, projects: PortfolioProject[]): Re
     },
   ];
 }
+
+export const PORTFOLIO_THEMES = [
+  {
+    id: "hutan",
+    name: "Hutan",
+    description: "Editorial, serif klasik, hijau tua yang tenang.",
+    colors: ["#103f35", "#e2f59c", "#faf9f4"],
+  },
+  {
+    id: "kertas",
+    name: "Kertas",
+    description: "Minimalis hitam-putih, tipografi besar dan tegas.",
+    colors: ["#ffffff", "#111111", "#ff4d1c"],
+  },
+  {
+    id: "senja",
+    name: "Senja",
+    description: "Hangat dan ramah, kartu membulat bernuansa terakota.",
+    colors: ["#fbf1e6", "#b5482c", "#2d1e17"],
+  },
+  {
+    id: "malam",
+    name: "Malam",
+    description: "Mode gelap modern, cocok untuk teknologi dan kreatif.",
+    colors: ["#0d1117", "#7cf2c3", "#c9d4e3"],
+  },
+  {
+    id: "pop",
+    name: "Pop",
+    description: "Neobrutalism: kuning mustard, garis hitam tebal, bayangan tegas.",
+    colors: ["#f7d55c", "#f07470", "#111111"],
+  },
+  {
+    id: "retro",
+    name: "Retro",
+    description: "Retro UI: kartu bergaya jendela jadul, sorotan kuning, nuansa krem.",
+    colors: ["#fdf6e3", "#ffdc58", "#1a1a1a"],
+  },
+] as const;
+
+export type PortfolioTheme = (typeof PORTFOLIO_THEMES)[number]["id"];
+
+export function readPortfolioTheme(value: unknown): PortfolioTheme {
+  return PORTFOLIO_THEMES.find((theme) => theme.id === value)?.id ?? "hutan";
+}
+
+const MONTHS: Record<string, number> = {
+  jan: 0,
+  feb: 1,
+  peb: 1,
+  mar: 2,
+  apr: 3,
+  mei: 4,
+  may: 4,
+  jun: 5,
+  jul: 6,
+  agu: 7,
+  agt: 7,
+  aug: 7,
+  sep: 8,
+  okt: 9,
+  oct: 9,
+  nov: 10,
+  nop: 10,
+  des: 11,
+  dec: 11,
+};
+
+const ONGOING = /sekarang|saat ini|kini|present|current|now/i;
+
+/** Ubah tanggal teks bebas di CV ("Jan 2022", "2022-01", "03/2021", "2019") jadi indeks bulan. */
+export function parseCvMonth(value: string | undefined, now = new Date()): number | undefined {
+  const text = value?.trim().toLowerCase();
+  if (!text) return undefined;
+  if (ONGOING.test(text)) return now.getFullYear() * 12 + now.getMonth();
+  const year = text.match(/(19|20)\d{2}/)?.[0];
+  if (!year) return undefined;
+  const y = Number(year);
+  const iso = text.match(/(?:19|20)\d{2}[-/.](\d{1,2})\b/);
+  const local = text.match(/\b(\d{1,2})[-/.](?:19|20)\d{2}/);
+  const numeric = Number(iso?.[1] ?? local?.[1]);
+  if (numeric >= 1 && numeric <= 12) return y * 12 + numeric - 1;
+  const name = text.match(/[a-z]{3,}/)?.[0]?.slice(0, 3);
+  const month = name ? MONTHS[name] : undefined;
+  return y * 12 + (month ?? 0);
+}
+
+/** Total bulan pengalaman kerja; periode yang tumpang tindih tidak dihitung dua kali. */
+export function totalExperienceMonths(
+  experiences: { startDate?: string; endDate?: string; current?: boolean }[],
+  now = new Date(),
+) {
+  const nowIndex = now.getFullYear() * 12 + now.getMonth();
+  const ranges = experiences
+    .map((item) => {
+      const start = parseCvMonth(item.startDate, now);
+      const end = item.current ? nowIndex : (parseCvMonth(item.endDate, now) ?? undefined);
+      if (start === undefined || end === undefined || end < start) return undefined;
+      return [start, Math.min(end, nowIndex)] as const;
+    })
+    .filter((range): range is readonly [number, number] => Boolean(range))
+    .sort((a, b) => a[0] - b[0]);
+  let total = 0;
+  let current: [number, number] | undefined;
+  for (const [start, end] of ranges) {
+    if (current && start <= current[1]) current[1] = Math.max(current[1], end);
+    else {
+      if (current) total += current[1] - current[0];
+      current = [start, end];
+    }
+  }
+  if (current) total += current[1] - current[0];
+  return total;
+}
+
+export function formatExperience(months: number) {
+  if (months <= 0) return undefined;
+  if (months < 12) return { value: `${months}`, unit: "bulan" };
+  const years = Math.floor(months / 12);
+  return { value: `${years}${months % 12 >= 1 ? "+" : ""}`, unit: "tahun" };
+}
+
+/** Potong ringkasan CV jadi 1–2 kalimat untuk hero. */
+export function shortBio(summary: string | undefined, max = 230) {
+  const text = summary?.replace(/\s+/g, " ").trim() ?? "";
+  if (text.length <= max) return { text, truncated: false };
+  const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [];
+  let result = "";
+  for (const sentence of sentences) {
+    if ((result + sentence).trim().length > max) break;
+    result += sentence;
+  }
+  if (!result.trim()) result = `${text.slice(0, max).replace(/\s+\S*$/, "")}…`;
+  return { text: result.trim(), truncated: true };
+}

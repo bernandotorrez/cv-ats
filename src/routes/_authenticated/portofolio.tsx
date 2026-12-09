@@ -15,6 +15,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PortfolioEditor } from "@/components/cv/PortfolioEditor";
 import { PortfolioSite } from "@/components/cv/PortfolioSite";
+import { PortfolioThemePicker } from "@/components/cv/PortfolioThemePicker";
 import { WhatsAppShare } from "@/components/share/WhatsAppShare";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,6 +35,7 @@ import {
   portfolioReadiness,
   publicCvUrl,
   readPortfolioProjects,
+  readPortfolioTheme,
   type ReadinessItem,
 } from "@/lib/portfolio";
 
@@ -86,7 +88,7 @@ function PortfolioPage() {
       const { data, error } = await supabase
         .from("cvs")
         .select(
-          "id, title, data, template_id, portfolio_projects, portfolio_published, portfolio_token",
+          "id, title, data, template_id, portfolio_projects, portfolio_published, portfolio_token, portfolio_theme",
         )
         .eq("id", selectedId!)
         .eq("user_id", user!.id)
@@ -183,6 +185,7 @@ type PortfolioCv = Pick<
   | "portfolio_projects"
   | "portfolio_published"
   | "portfolio_token"
+  | "portfolio_theme"
 >;
 
 function PortfolioWorkspace({
@@ -196,19 +199,23 @@ function PortfolioWorkspace({
   retryAccess?: () => void;
   onSaved: (
     fields: Partial<
-      Pick<PortfolioCv, "portfolio_projects" | "portfolio_published" | "portfolio_token">
+      Pick<
+        PortfolioCv,
+        "portfolio_projects" | "portfolio_published" | "portfolio_token" | "portfolio_theme"
+      >
     >,
   ) => void;
 }) {
   const [projects, setProjects] = useState(() => readPortfolioProjects(cv.portfolio_projects));
-  const [savedKey, setSavedKey] = useState(() => JSON.stringify(projects));
+  const [theme, setTheme] = useState(() => readPortfolioTheme(cv.portfolio_theme));
+  const [savedKey, setSavedKey] = useState(() => JSON.stringify({ projects, theme }));
   const [failedKey, setFailedKey] = useState("");
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const linkField = useRef<HTMLInputElement>(null);
-  const key = JSON.stringify(projects);
+  const key = JSON.stringify({ projects, theme });
   const dirty = key !== savedKey;
   const busy = saving || publishing;
   const cvData = { ...emptyCv, ...(cv.data as unknown as CvData) };
@@ -218,8 +225,8 @@ function PortfolioWorkspace({
       ? publicCvUrl("portfolio", cv.portfolio_token)
       : "";
 
-  const latest = useRef({ projects, key });
-  latest.current = { projects, key };
+  const latest = useRef({ projects, theme, key });
+  latest.current = { projects, theme, key };
   const onSavedRef = useRef(onSaved);
   onSavedRef.current = onSaved;
 
@@ -231,17 +238,17 @@ function PortfolioWorkspace({
   });
 
   const saveProjects = useCallback(async () => {
-    const { projects: snapshot, key: snapshotKey } = latest.current;
+    const { projects: snapshot, theme: snapshotTheme, key: snapshotKey } = latest.current;
     setSaving(true);
     try {
       const { error } = await supabase
         .from("cvs")
-        .update({ portfolio_projects: snapshot })
+        .update({ portfolio_projects: snapshot, portfolio_theme: snapshotTheme })
         .eq("id", cv.id)
         .select("id")
         .single();
       if (error) throw error;
-      onSavedRef.current({ portfolio_projects: snapshot });
+      onSavedRef.current({ portfolio_projects: snapshot, portfolio_theme: snapshotTheme });
       setSavedKey(snapshotKey);
       setFailedKey("");
     } catch {
@@ -258,7 +265,6 @@ function PortfolioWorkspace({
   }, [dirty, busy, key, failedKey, saveProjects]);
 
   async function setPublication(publish: boolean) {
-    const snapshotKey = key;
     setPublishing(true);
     setStatus("");
     setError("");
@@ -272,7 +278,6 @@ function PortfolioWorkspace({
         .single();
       if (error) throw error;
       onSaved({ ...data, ...(publish && { portfolio_projects: projects }) });
-      if (publish) setSavedKey(snapshotKey);
       setStatus(
         publish ? "Portofolio terbit. Tautan siap dibagikan." : "Tautan portofolio dinonaktifkan.",
       );
@@ -330,6 +335,7 @@ function PortfolioWorkspace({
               cvData={cvData}
               title={cv.title}
               templateId={cv.template_id as TemplateId}
+              theme={theme}
               projects={projects}
             />
           </DialogContent>
@@ -337,7 +343,10 @@ function PortfolioWorkspace({
       </div>
 
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <PortfolioEditor projects={projects} onChange={setProjects} disabled={publishing} />
+        <div className="min-w-0 space-y-5">
+          <PortfolioThemePicker value={theme} onChange={setTheme} disabled={publishing} />
+          <PortfolioEditor projects={projects} onChange={setProjects} disabled={publishing} />
+        </div>
         <div className="min-w-0 space-y-4 lg:sticky lg:top-20">
           <ReadinessPanel cvId={cv.id} items={readiness} />
           <section
