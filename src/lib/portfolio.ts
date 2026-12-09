@@ -284,3 +284,133 @@ export function shortBio(summary: string | undefined, max = 230) {
   if (!result.trim()) result = `${text.slice(0, max).replace(/\s+\S*$/, "")}…`;
   return { text: result.trim(), truncated: true };
 }
+
+/* ───────────── Data yang tampil di portofolio (diatur pemilik) ───────────── */
+
+export type PortfolioFieldId =
+  | "photo"
+  | "phone"
+  | "email"
+  | "location"
+  | "links"
+  | "headline"
+  | "summary"
+  | "experiences"
+  | "educations"
+  | "skills"
+  | "certificates"
+  | "languages";
+
+export type PortfolioField = {
+  id: PortfolioFieldId;
+  label: string;
+  group: "pribadi" | "karier";
+};
+
+/** Harus sama dengan daftar di CHECK cvs_portfolio_hidden_fields & portfolio_visible_data(). */
+export const PORTFOLIO_FIELDS: PortfolioField[] = [
+  { id: "photo", label: "Foto profil", group: "pribadi" },
+  { id: "phone", label: "Nomor HP", group: "pribadi" },
+  { id: "email", label: "Email", group: "pribadi" },
+  { id: "location", label: "Lokasi", group: "pribadi" },
+  { id: "links", label: "LinkedIn & website", group: "pribadi" },
+  { id: "headline", label: "Posisi", group: "karier" },
+  { id: "summary", label: "Ringkasan profil", group: "karier" },
+  { id: "experiences", label: "Pengalaman kerja", group: "karier" },
+  { id: "educations", label: "Pendidikan", group: "karier" },
+  { id: "skills", label: "Skill", group: "karier" },
+  { id: "certificates", label: "Sertifikat", group: "karier" },
+  { id: "languages", label: "Bahasa", group: "karier" },
+];
+
+const FIELD_IDS = new Set<string>(PORTFOLIO_FIELDS.map((field) => field.id));
+
+export function readHiddenFields(value: unknown): PortfolioFieldId[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((item): item is PortfolioFieldId => FIELD_IDS.has(item)))];
+}
+
+/**
+ * Salinan CV tanpa data yang disembunyikan pemilik. Server melakukan hal yang sama
+ * (portfolio_visible_data) sebelum mengirim data ke pengunjung; fungsi ini untuk pratinjau.
+ */
+export function applyPortfolioVisibility(cv: CvData, hidden: PortfolioFieldId[]): CvData {
+  if (hidden.length === 0) return cv;
+  const off = new Set(hidden);
+  const personal = { ...cv.personal };
+  if (off.has("photo")) delete personal.photoUrl;
+  if (off.has("phone")) personal.phone = "";
+  if (off.has("email")) personal.email = "";
+  if (off.has("location")) personal.location = "";
+  if (off.has("links")) {
+    personal.linkedin = "";
+    personal.website = "";
+  }
+  if (off.has("headline")) personal.headline = "";
+  if (off.has("summary")) personal.summary = "";
+  return {
+    ...cv,
+    personal,
+    experiences: off.has("experiences") ? [] : cv.experiences,
+    educations: off.has("educations") ? [] : cv.educations,
+    skills: off.has("skills") ? [] : cv.skills,
+    certificates: off.has("certificates") ? [] : cv.certificates,
+    languages: off.has("languages") ? [] : cv.languages,
+  };
+}
+
+/** Isi singkat sebuah field di CV (untuk label sakelar), atau "" bila kosong. */
+export function portfolioFieldPreview(cv: CvData, id: PortfolioFieldId): string {
+  const p = cv.personal;
+  const text = (value: string | undefined) => value?.trim() ?? "";
+  switch (id) {
+    case "photo":
+      return text(p.photoUrl) ? "Foto di CV" : "";
+    case "phone":
+      return text(p.phone);
+    case "email":
+      return text(p.email);
+    case "location":
+      return text(p.location);
+    case "links":
+      return [text(p.linkedin) && "LinkedIn", text(p.website) && "website"]
+        .filter(Boolean)
+        .join(" & ");
+    case "headline":
+      return text(p.headline);
+    case "summary":
+      return text(p.summary) ? "Teks lengkap" : "";
+    case "experiences":
+      return cv.experiences.length
+        ? `${Math.min(cv.experiences.length, 3)} terbaru: perusahaan, jabatan, periode, deskripsi`
+        : "";
+    case "educations":
+      return cv.educations.length ? `${cv.educations.length} riwayat` : "";
+    case "skills":
+      return cv.skills.length ? `${Math.min(cv.skills.length, 12)} skill` : "";
+    case "certificates":
+      return cv.certificates?.length ? `${cv.certificates.length} sertifikat` : "";
+    case "languages":
+      return cv.languages.length ? `${cv.languages.length} bahasa` : "";
+  }
+}
+
+export type IndexedDataItem = { label: string; detail: string; personal?: boolean };
+
+/**
+ * Data yang tampil di situs portofolio (sesudah disaring), dan karena itu ikut terbaca
+ * mesin pencari bila "Tampilkan di Google" aktif.
+ */
+export function indexedPortfolioData(cv: CvData, projects: PortfolioProject[]): IndexedDataItem[] {
+  const works = projects.filter((project) => project.title.trim());
+  const items: IndexedDataItem[] = [];
+  if (cv.personal.fullName.trim())
+    items.push({ label: "Nama lengkap", detail: cv.personal.fullName.trim(), personal: true });
+  for (const field of PORTFOLIO_FIELDS) {
+    const detail = portfolioFieldPreview(cv, field.id);
+    if (detail) items.push({ label: field.label, detail, personal: field.group === "pribadi" });
+  }
+  if (works.length)
+    items.push({ label: "Karya", detail: `${works.length} karya: judul, deskripsi, tautan, tag` });
+  return items;
+}

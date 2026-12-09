@@ -191,6 +191,9 @@ export type Database = {
           data: Json;
           portfolio_projects: Json;
           portfolio_published: boolean;
+          portfolio_hidden_fields: string[];
+          portfolio_searchable: boolean;
+          portfolio_searchable_changed_at: string | null;
           portfolio_theme: string;
           portfolio_token: string | null;
           id: string;
@@ -207,6 +210,9 @@ export type Database = {
           data?: Json;
           portfolio_projects?: Json;
           portfolio_published?: boolean;
+          portfolio_hidden_fields?: string[];
+          portfolio_searchable?: boolean;
+          portfolio_searchable_changed_at?: string | null;
           portfolio_theme?: string;
           portfolio_token?: string | null;
           id?: string;
@@ -223,6 +229,9 @@ export type Database = {
           data?: Json;
           portfolio_projects?: Json;
           portfolio_published?: boolean;
+          portfolio_hidden_fields?: string[];
+          portfolio_searchable?: boolean;
+          portfolio_searchable_changed_at?: string | null;
           portfolio_theme?: string;
           portfolio_token?: string | null;
           id?: string;

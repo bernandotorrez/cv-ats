@@ -14,7 +14,12 @@ interface SharedPortfolioRow {
   user_id: string | null;
   title: string;
   template_id: string;
-  data: CvData & { projects?: Json; portfolio_theme?: string; cv_share_token?: string | null };
+  data: CvData & {
+    projects?: Json;
+    portfolio_theme?: string;
+    portfolio_searchable?: boolean;
+    cv_share_token?: string | null;
+  };
   created_at: string;
   updated_at: string;
 }
@@ -42,10 +47,16 @@ export const Route = createFileRoute("/portfolio/$token/{-$slug}")({
     const {
       projects,
       portfolio_theme: portfolioTheme,
+      portfolio_searchable: portfolioSearchable,
       cv_share_token: cvShareToken,
       ...profile
     } = data.data;
-    const cvData = { ...emptyCv, ...profile };
+    // Data yang disembunyikan pemilik sudah dibuang server; isi ulang field kosong dari emptyCv.
+    const cvData = {
+      ...emptyCv,
+      ...profile,
+      personal: { ...emptyCv.personal, ...profile.personal },
+    };
 
     // Link lama (tanpa nama) atau nama yang sudah diganti diarahkan ke alamat dengan slug terbaru.
     const slug = nameSlug(cvData.personal.fullName);
@@ -72,6 +83,8 @@ export const Route = createFileRoute("/portfolio/$token/{-$slug}")({
       headline: cvData.personal.headline,
       token: params.token,
       cvShareToken,
+      // UU PDP: hanya boleh diindeks bila pemilik mengaktifkan "Tampilkan di Google".
+      searchable: portfolioSearchable === true,
     };
   },
   head: ({ loaderData }) => {
@@ -82,6 +95,7 @@ export const Route = createFileRoute("/portfolio/$token/{-$slug}")({
       projects: loaderData.projects,
       createdAt: loaderData.createdAt,
       updatedAt: loaderData.updatedAt,
+      searchable: loaderData.searchable,
     });
   },
   component: SharePage,

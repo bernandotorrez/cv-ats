@@ -13,8 +13,10 @@ import {
   PencilLine,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PortfolioDataVisibility } from "@/components/cv/PortfolioDataVisibility";
 import { PortfolioEditor } from "@/components/cv/PortfolioEditor";
 import { PortfolioSite } from "@/components/cv/PortfolioSite";
+import { PortfolioSearchVisibility } from "@/components/cv/PortfolioSearchVisibility";
 import { PortfolioThemePicker } from "@/components/cv/PortfolioThemePicker";
 import { WhatsAppShare } from "@/components/share/WhatsAppShare";
 import { Button } from "@/components/ui/button";
@@ -32,7 +34,9 @@ import type { Tables } from "@/integrations/supabase/types";
 import { useAuth } from "@/lib/auth-context";
 import { emptyCv, type CvData, type TemplateId } from "@/lib/cv-types";
 import {
+  applyPortfolioVisibility,
   portfolioReadiness,
+  readHiddenFields,
   publicPortfolioUrl,
   readPortfolioProjects,
   readPortfolioTheme,
@@ -88,7 +92,7 @@ function PortfolioPage() {
       const { data, error } = await supabase
         .from("cvs")
         .select(
-          "id, title, data, template_id, portfolio_projects, portfolio_published, portfolio_token, portfolio_theme",
+          "id, title, data, template_id, portfolio_projects, portfolio_published, portfolio_token, portfolio_theme, portfolio_searchable, portfolio_hidden_fields",
         )
         .eq("id", selectedId!)
         .eq("user_id", user!.id)
@@ -186,6 +190,8 @@ type PortfolioCv = Pick<
   | "portfolio_published"
   | "portfolio_token"
   | "portfolio_theme"
+  | "portfolio_searchable"
+  | "portfolio_hidden_fields"
 >;
 
 function PortfolioWorkspace({
@@ -201,32 +207,40 @@ function PortfolioWorkspace({
     fields: Partial<
       Pick<
         PortfolioCv,
-        "portfolio_projects" | "portfolio_published" | "portfolio_token" | "portfolio_theme"
+        | "portfolio_projects"
+        | "portfolio_published"
+        | "portfolio_token"
+        | "portfolio_theme"
+        | "portfolio_searchable"
+        | "portfolio_hidden_fields"
       >
     >,
   ) => void;
 }) {
   const [projects, setProjects] = useState(() => readPortfolioProjects(cv.portfolio_projects));
   const [theme, setTheme] = useState(() => readPortfolioTheme(cv.portfolio_theme));
-  const [savedKey, setSavedKey] = useState(() => JSON.stringify({ projects, theme }));
+  const [hidden, setHidden] = useState(() => readHiddenFields(cv.portfolio_hidden_fields));
+  const [savedKey, setSavedKey] = useState(() => JSON.stringify({ projects, theme, hidden }));
   const [failedKey, setFailedKey] = useState("");
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const linkField = useRef<HTMLInputElement>(null);
-  const key = JSON.stringify({ projects, theme });
+  const key = JSON.stringify({ projects, theme, hidden });
   const dirty = key !== savedKey;
   const busy = saving || publishing;
   const cvData = { ...emptyCv, ...(cv.data as unknown as CvData) };
+  // Yang dilihat pengunjung: CV tanpa data yang dimatikan pemilik.
+  const visibleCvData = applyPortfolioVisibility(cvData, hidden);
   const readiness = portfolioReadiness(cvData, projects);
   const shareUrl =
     publishAccess && cv.portfolio_published && cv.portfolio_token
       ? publicPortfolioUrl(cv.portfolio_token, cvData.personal.fullName)
       : "";
 
-  const latest = useRef({ projects, theme, key });
-  latest.current = { projects, theme, key };
+  const latest = useRef({ projects, theme, hidden, key });
+  latest.current = { projects, theme, hidden, key };
   const onSavedRef = useRef(onSaved);
   onSavedRef.current = onSaved;
 
@@ -238,17 +252,30 @@ function PortfolioWorkspace({
   });
 
   const saveProjects = useCallback(async () => {
-    const { projects: snapshot, theme: snapshotTheme, key: snapshotKey } = latest.current;
+    const {
+      projects: snapshot,
+      theme: snapshotTheme,
+      hidden: snapshotHidden,
+      key: snapshotKey,
+    } = latest.current;
     setSaving(true);
     try {
       const { error } = await supabase
         .from("cvs")
-        .update({ portfolio_projects: snapshot, portfolio_theme: snapshotTheme })
+        .update({
+          portfolio_projects: snapshot,
+          portfolio_theme: snapshotTheme,
+          portfolio_hidden_fields: snapshotHidden,
+        })
         .eq("id", cv.id)
         .select("id")
         .single();
       if (error) throw error;
-      onSavedRef.current({ portfolio_projects: snapshot, portfolio_theme: snapshotTheme });
+      onSavedRef.current({
+        portfolio_projects: snapshot,
+        portfolio_theme: snapshotTheme,
+        portfolio_hidden_fields: snapshotHidden,
+      });
       setSavedKey(snapshotKey);
       setFailedKey("");
     } catch {
@@ -332,7 +359,7 @@ function PortfolioWorkspace({
               <DialogDescription>Tampilan situs dengan isi editor saat ini.</DialogDescription>
             </DialogHeader>
             <PortfolioSite
-              cvData={cvData}
+              cvData={visibleCvData}
               title={cv.title}
               templateId={cv.template_id as TemplateId}
               theme={theme}
@@ -345,9 +372,15 @@ function PortfolioWorkspace({
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
           <PortfolioThemePicker value={theme} onChange={setTheme} disabled={publishing} />
+          <PortfolioDataVisibility
+            cvData={cvData}
+            hidden={hidden}
+            onChange={setHidden}
+            disabled={publishing}
+          />
           <PortfolioEditor projects={projects} onChange={setProjects} disabled={publishing} />
         </div>
-        <div className="min-w-0 space-y-4 lg:sticky lg:top-20">
+        <div className="min-w-0 space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:p-1 lg:-m-1">
           <ReadinessPanel cvId={cv.id} items={readiness} />
           <section
             aria-labelledby="portfolio-actions"
@@ -433,6 +466,16 @@ function PortfolioWorkspace({
               <p role="status" className="text-sm text-gray-700">
                 Memeriksa paket…
               </p>
+            )}
+            {publishAccess && (
+              <PortfolioSearchVisibility
+                cvId={cv.id}
+                cvData={visibleCvData}
+                projects={projects}
+                value={cv.portfolio_searchable}
+                published={Boolean(shareUrl)}
+                onSaved={(portfolio_searchable) => onSaved({ portfolio_searchable })}
+              />
             )}
             <div role="status" className="text-sm text-green-800 empty:hidden">
               {status}

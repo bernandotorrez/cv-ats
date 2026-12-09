@@ -20,6 +20,8 @@ interface PortfolioSeoInput {
   projects: PortfolioProject[];
   createdAt?: string;
   updatedAt?: string;
+  /** Izin pemilik untuk tampil di mesin pencari; tanpa izin halaman diberi noindex. */
+  searchable: boolean;
 }
 
 /** Foto hanya dipakai bila alamatnya permanen; URL bertanda tangan Supabase kedaluwarsa. */
@@ -44,6 +46,7 @@ export function buildPortfolioSeo({
   projects,
   createdAt,
   updatedAt,
+  searchable,
 }: PortfolioSeoInput) {
   const { personal } = cvData;
   const name = personal.fullName.trim() || "Portofolio";
@@ -139,7 +142,8 @@ export function buildPortfolioSeo({
     keywords: compact<string>([name, headline, "portofolio", ...person.knowsAbout.slice(0, 5)])
       .join(", ")
       .slice(0, 250),
-    jsonLd,
+    jsonLd: searchable ? jsonLd : undefined,
+    noindex: !searchable,
   });
 
   const [firstName, ...rest] = name.split(/\s+/);
