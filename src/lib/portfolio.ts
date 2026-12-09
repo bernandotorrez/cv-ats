@@ -75,6 +75,30 @@ export function publicCvUrl(page: "share" | "portfolio", token: string) {
   return new URL(`/${page}/${encodeURIComponent(token)}`, origin).href;
 }
 
+/** "Bernand Dayamuntari Hermawan" → "bernand-dayamuntari-hermawan" (tanpa aksen, maks. 60 karakter). */
+export function nameSlug(name: string | null | undefined) {
+  const slug = (name ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  if (slug.length <= 60) return slug;
+  const cut = slug.slice(0, 60);
+  return cut.includes("-") ? cut.slice(0, cut.lastIndexOf("-")) : cut;
+}
+
+/** Jalur situs portofolio: token untuk akses, slug nama hanya pemanis yang mudah dibaca. */
+export function portfolioPath(token: string, name?: string | null) {
+  const slug = nameSlug(name);
+  return `/portfolio/${encodeURIComponent(token)}${slug ? `/${slug}` : ""}`;
+}
+
+export function publicPortfolioUrl(token: string, name?: string | null) {
+  const origin = typeof window === "undefined" ? SITE_URL : window.location.origin;
+  return new URL(portfolioPath(token, name), origin).href;
+}
+
 export function projectUrl(value: string) {
   try {
     const url = new URL(value);

@@ -10,7 +10,6 @@ Disallow: /compare
 Disallow: /cv-review
 Disallow: /job-match
 Disallow: /lamaran
-Disallow: /portfolio/
 Disallow: /referral
 Disallow: /score
 Disallow: /share/

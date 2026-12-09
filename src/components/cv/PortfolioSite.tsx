@@ -7,7 +7,6 @@ import {
   Check,
   Copy,
   Download,
-  FileText,
   Globe,
   GraduationCap,
   Languages,
@@ -31,7 +30,7 @@ import { type CvData, type CvExperience, type TemplateId } from "@/lib/cv-types"
 import {
   formatExperience,
   projectUrl,
-  publicCvUrl,
+  publicPortfolioUrl,
   shortBio,
   totalExperienceMonths,
   type PortfolioProject,
@@ -65,7 +64,7 @@ export function PortfolioSite({
   const fullName = personal.fullName;
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
-  const shareUrl = publication ? publicCvUrl("portfolio", publication.token) : "";
+  const shareUrl = publication ? publicPortfolioUrl(publication.token, fullName) : "";
   const featuredProjects = projects.filter((project) => project.title.trim());
   const name = fullName || title || "Portofolio";
   const initials = name
@@ -121,7 +120,7 @@ export function PortfolioSite({
         <header className="folio-bar print:hidden">
           <div className="folio-wrap folio-bar-inner">
             <Link to="/" className="folio-brand">
-              <FileText aria-hidden="true" /> CV Pintar
+              <img src="/apple-touch-icon.png" alt="" width={32} height={32} /> CV Pintar
             </Link>
             <nav aria-label="Bagian portofolio">
               {showAbout && <a href="#tentang">Tentang</a>}
@@ -145,81 +144,86 @@ export function PortfolioSite({
               <span aria-hidden="true">{initials}</span>
             )}
           </div>
-          <p className="folio-kicker">Portofolio</p>
-          <h1 id="profile-name">{name}</h1>
-          {personal.headline && <p className="folio-role">{personal.headline}</p>}
-          {heroBio.text && <p className="folio-hero-bio">{heroBio.text}</p>}
-          {(personal.phone || personal.email || personal.location) && (
-            <ul className="folio-hero-contact" aria-label="Kontak">
-              {personal.phone && (
-                <li>
-                  <a href={`tel:${personal.phone.replace(/[^\d+]/g, "")}`}>
-                    <Phone aria-hidden="true" />
-                    {personal.phone}
-                  </a>
-                </li>
-              )}
-              {personal.email && (
-                <li>
-                  <a href={`mailto:${personal.email}`}>
-                    <Mail aria-hidden="true" />
-                    {personal.email}
-                  </a>
-                </li>
-              )}
-              {personal.location && (
-                <li>
-                  <span>
-                    <MapPin aria-hidden="true" />
-                    {personal.location}
-                  </span>
-                </li>
-              )}
-            </ul>
-          )}
-          {(experience || featuredProjects.length > 0) && (
-            <dl className="folio-stats">
-              {experience && (
-                <div>
-                  <dt>Pengalaman kerja</dt>
-                  <dd>
-                    {experience.value} <span>{experience.unit}</span>
-                  </dd>
-                </div>
-              )}
-              {cvData.experiences.length > 0 && (
-                <div>
-                  <dt>Perusahaan</dt>
-                  <dd>
-                    {new Set(cvData.experiences.map((e) => e.company.trim()).filter(Boolean)).size}
-                  </dd>
-                </div>
-              )}
+          <div className="folio-hero-text">
+            <p className="folio-kicker">Portofolio</p>
+            <h1 id="profile-name">{name}</h1>
+            {personal.headline && <p className="folio-role">{personal.headline}</p>}
+            {heroBio.text && <p className="folio-hero-bio">{heroBio.text}</p>}
+            {(personal.phone || personal.email || personal.location) && (
+              <ul className="folio-hero-contact" aria-label="Kontak">
+                {personal.phone && (
+                  <li>
+                    <a href={`tel:${personal.phone.replace(/[^\d+]/g, "")}`}>
+                      <Phone aria-hidden="true" />
+                      {personal.phone}
+                    </a>
+                  </li>
+                )}
+                {personal.email && (
+                  <li>
+                    <a href={`mailto:${personal.email}`}>
+                      <Mail aria-hidden="true" />
+                      {personal.email}
+                    </a>
+                  </li>
+                )}
+                {personal.location && (
+                  <li>
+                    <span>
+                      <MapPin aria-hidden="true" />
+                      {personal.location}
+                    </span>
+                  </li>
+                )}
+              </ul>
+            )}
+            {(experience || featuredProjects.length > 0) && (
+              <dl className="folio-stats">
+                {experience && (
+                  <div>
+                    <dt>Pengalaman kerja</dt>
+                    <dd>
+                      {experience.value} <span>{experience.unit}</span>
+                    </dd>
+                  </div>
+                )}
+                {cvData.experiences.length > 0 && (
+                  <div>
+                    <dt>Perusahaan</dt>
+                    <dd>
+                      {
+                        new Set(cvData.experiences.map((e) => e.company.trim()).filter(Boolean))
+                          .size
+                      }
+                    </dd>
+                  </div>
+                )}
+                {featuredProjects.length > 0 && (
+                  <div>
+                    <dt>Karya</dt>
+                    <dd>{featuredProjects.length}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+            <div className="folio-actions">
               {featuredProjects.length > 0 && (
-                <div>
-                  <dt>Karya</dt>
-                  <dd>{featuredProjects.length}</dd>
-                </div>
+                <a className="folio-primary" href="#karya">
+                  Lihat karya <ArrowRight aria-hidden="true" />
+                </a>
               )}
-            </dl>
-          )}
-          <div className="folio-actions">
-            {featuredProjects.length > 0 && (
-              <a className="folio-primary" href="#karya">
-                Lihat karya <ArrowRight aria-hidden="true" />
-              </a>
-            )}
-            {publication && (
-              <button
-                type="button"
-                className="folio-secondary"
-                onClick={handlePrint}
-                disabled={downloading}
-              >
-                {downloading ? <Loader2 aria-hidden="true" /> : <Download aria-hidden="true" />}
-                {downloading ? "Menyiapkan PDF…" : "Unduh CV"}
-              </button>
-            )}
+              {publication && (
+                <button
+                  type="button"
+                  className="folio-secondary"
+                  onClick={handlePrint}
+                  disabled={downloading}
+                >
+                  {downloading ? <Loader2 aria-hidden="true" /> : <Download aria-hidden="true" />}
+                  {downloading ? "Menyiapkan PDF…" : "Unduh CV"}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </section>

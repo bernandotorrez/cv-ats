@@ -1,4 +1,4 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Link2Off } from "lucide-react";
 import { ErrorState } from "@/components/site/ErrorState";
@@ -6,8 +6,8 @@ import { PortfolioSite } from "@/components/cv/PortfolioSite";
 import { supabase } from "@/integrations/supabase/client";
 import { emptyCv, type CvData, type TemplateId } from "@/lib/cv-types";
 import type { Json } from "@/integrations/supabase/types";
-import { readPortfolioProjects, readPortfolioTheme } from "@/lib/portfolio";
-import { buildSeo } from "@/lib/seo";
+import { nameSlug, readPortfolioProjects, readPortfolioTheme } from "@/lib/portfolio";
+import { buildPortfolioSeo } from "@/lib/portfolio-seo";
 
 interface SharedPortfolioRow {
   id: string;
@@ -27,7 +27,7 @@ interface SharedRpcClient {
   ) => PromiseLike<{ data: SharedPortfolioRow[] | SharedPortfolioRow | null; error: unknown }>;
 }
 
-export const Route = createFileRoute("/portfolio/$token")({
+export const Route = createFileRoute("/portfolio/$token/{-$slug}")({
   loader: async ({ params }) => {
     // SECURITY: CV yang dibagikan hanya bisa dibaca lewat RPC per-token.
     // user_id hanya terisi bila pemirsa adalah pemilik CV.
@@ -47,6 +47,17 @@ export const Route = createFileRoute("/portfolio/$token")({
     } = data.data;
     const cvData = { ...emptyCv, ...profile };
 
+    // Link lama (tanpa nama) atau nama yang sudah diganti diarahkan ke alamat dengan slug terbaru.
+    const slug = nameSlug(cvData.personal.fullName);
+    if ((params.slug ?? "") !== slug) {
+      throw redirect({
+        to: "/portfolio/$token/{-$slug}",
+        params: { token: params.token, slug: slug || undefined },
+        replace: true,
+        statusCode: 301,
+      });
+    }
+
     return {
       title: data.title,
       templateId: data.template_id as TemplateId,
@@ -65,11 +76,12 @@ export const Route = createFileRoute("/portfolio/$token")({
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "CV tidak ditemukan" }], links: [], scripts: [] };
-    return buildSeo({
-      title: `${loaderData.fullName || "Portfolio"} - CV & Portfolio`,
-      description: `Portfolio dan CV profesional ${loaderData.fullName || ""} ${loaderData.headline ? `untuk ${loaderData.headline}` : ""}. Dibuat dengan CV Pintar.`,
-      path: `/portfolio/${loaderData.token}`,
-      noindex: true,
+    return buildPortfolioSeo({
+      token: loaderData.token,
+      cvData: loaderData.cvData,
+      projects: loaderData.projects,
+      createdAt: loaderData.createdAt,
+      updatedAt: loaderData.updatedAt,
     });
   },
   component: SharePage,

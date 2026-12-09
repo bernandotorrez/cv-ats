@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { blogPosts } from "@/lib/blog-posts";
 import { tipPosts } from "@/lib/tips-posts";
 import { skdModules } from "@/lib/skd-modules";
+import { portfolioPath } from "@/lib/portfolio";
 
 const SITE_URL = "https://cvpintar.web.id";
 
@@ -106,13 +107,40 @@ export const Route = createFileRoute("/sitemap/xml")({
           // Supabase unavailable — skip dynamic lowongan
         }
 
+        // Portofolio yang dipublikasikan pemiliknya (hanya token, nama, dan waktu ubah).
+        try {
+          const { supabase } = await import("@/integrations/supabase/client");
+          const { data } = await (
+            supabase as unknown as {
+              rpc: (
+                fn: "list_public_portfolios",
+                args: { p_limit: number },
+              ) => PromiseLike<{
+                data: { token: string; full_name: string; updated_at: string | null }[] | null;
+              }>;
+            }
+          ).rpc("list_public_portfolios", { p_limit: 2000 });
+          for (const item of data ?? []) {
+            urls.push({
+              loc: `${SITE_URL}${portfolioPath(item.token, item.full_name)}`,
+              priority: "0.5",
+              changefreq: "monthly",
+              lastmod: item.updated_at
+                ? new Date(item.updated_at).toISOString().slice(0, 10)
+                : lastmod,
+            });
+          }
+        } catch {
+          // Supabase tidak tersedia — lewati portofolio
+        }
+
         const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls
   .map(
     (u) =>
-      `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`,
+      `  <url><loc>${u.loc.replace(/&/g, "&amp;")}</loc><lastmod>${u.lastmod}</lastmod><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`,
   )
   .join("\n")}
 </urlset>`;

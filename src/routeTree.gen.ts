@@ -54,7 +54,6 @@ import { Route as LowonganSlugRouteImport } from './routes/lowongan.$slug'
 import { Route as ManifestWebmanifestRouteImport } from './routes/manifest.webmanifest'
 import { Route as PaymentCancelRouteImport } from './routes/payment.cancel'
 import { Route as PaymentSuccessRouteImport } from './routes/payment.success'
-import { Route as PortfolioTokenRouteImport } from './routes/portfolio.$token'
 import { Route as SecurityTxtRouteImport } from './routes/security.txt'
 import { Route as ShareTokenRouteImport } from './routes/share.$token'
 import { Route as SitemapXmlRouteImport } from './routes/sitemap.xml'
@@ -82,6 +81,7 @@ import { Route as AuthenticatedTryoutLeaderboardRouteImport } from './routes/_au
 import { Route as ApiSscasnDetailRouteImport } from './routes/api/sscasn.detail'
 import { Route as ApiSscasnFormasiRouteImport } from './routes/api/sscasn.formasi'
 import { Route as ApiSscasnOptionsRouteImport } from './routes/api/sscasn.options'
+import { Route as PortfolioTokenChar123SlugChar125RouteImport } from './routes/portfolio.$token.{-$slug}'
 import { Route as AuthenticatedToolsCoverLetterCvIdRouteImport } from './routes/_authenticated/tools.cover-letter.$cvId'
 import { Route as AuthenticatedToolsKeywordCvIdRouteImport } from './routes/_authenticated/tools.keyword.$cvId'
 import { Route as AuthenticatedToolsTailorCvIdRouteImport } from './routes/_authenticated/tools.tailor.$cvId'
@@ -313,11 +313,6 @@ const PaymentSuccessRoute = PaymentSuccessRouteImport.update({
   path: '/payment/success',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PortfolioTokenRoute = PortfolioTokenRouteImport.update({
-  id: '/portfolio/$token',
-  path: '/portfolio/$token',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SecurityTxtRoute = SecurityTxtRouteImport.update({
   id: '/security/txt',
   path: '/security/txt',
@@ -463,6 +458,12 @@ const ApiSscasnOptionsRoute = ApiSscasnOptionsRouteImport.update({
   path: '/api/sscasn/options',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortfolioTokenChar123SlugChar125Route =
+  PortfolioTokenChar123SlugChar125RouteImport.update({
+    id: '/portfolio/$token/{-$slug}',
+    path: '/portfolio/$token/{-$slug}',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedToolsCoverLetterCvIdRoute =
   AuthenticatedToolsCoverLetterCvIdRouteImport.update({
     id: '/tools/cover-letter/$cvId',
@@ -538,7 +539,6 @@ export interface FileRoutesByFullPath {
   '/manifest/webmanifest': typeof ManifestWebmanifestRoute
   '/payment/cancel': typeof PaymentCancelRoute
   '/payment/success': typeof PaymentSuccessRoute
-  '/portfolio/$token': typeof PortfolioTokenRoute
   '/security/txt': typeof SecurityTxtRoute
   '/share/$token': typeof ShareTokenRoute
   '/sitemap/xml': typeof SitemapXmlRoute
@@ -562,6 +562,7 @@ export interface FileRoutesByFullPath {
   '/api/sscasn/detail': typeof ApiSscasnDetailRoute
   '/api/sscasn/formasi': typeof ApiSscasnFormasiRoute
   '/api/sscasn/options': typeof ApiSscasnOptionsRoute
+  '/portfolio/$token/{-$slug}': typeof PortfolioTokenChar123SlugChar125Route
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/cv-review/': typeof AuthenticatedCvReviewIndexRoute
   '/cv/': typeof AuthenticatedCvIndexRoute
@@ -616,7 +617,6 @@ export interface FileRoutesByTo {
   '/manifest/webmanifest': typeof ManifestWebmanifestRoute
   '/payment/cancel': typeof PaymentCancelRoute
   '/payment/success': typeof PaymentSuccessRoute
-  '/portfolio/$token': typeof PortfolioTokenRoute
   '/security/txt': typeof SecurityTxtRoute
   '/share/$token': typeof ShareTokenRoute
   '/sitemap/xml': typeof SitemapXmlRoute
@@ -640,6 +640,7 @@ export interface FileRoutesByTo {
   '/api/sscasn/detail': typeof ApiSscasnDetailRoute
   '/api/sscasn/formasi': typeof ApiSscasnFormasiRoute
   '/api/sscasn/options': typeof ApiSscasnOptionsRoute
+  '/portfolio/$token/{-$slug}': typeof PortfolioTokenChar123SlugChar125Route
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/cv-review': typeof AuthenticatedCvReviewIndexRoute
   '/cv': typeof AuthenticatedCvIndexRoute
@@ -697,7 +698,6 @@ export interface FileRoutesById {
   '/manifest/webmanifest': typeof ManifestWebmanifestRoute
   '/payment/cancel': typeof PaymentCancelRoute
   '/payment/success': typeof PaymentSuccessRoute
-  '/portfolio/$token': typeof PortfolioTokenRoute
   '/security/txt': typeof SecurityTxtRoute
   '/share/$token': typeof ShareTokenRoute
   '/sitemap/xml': typeof SitemapXmlRoute
@@ -721,6 +721,7 @@ export interface FileRoutesById {
   '/api/sscasn/detail': typeof ApiSscasnDetailRoute
   '/api/sscasn/formasi': typeof ApiSscasnFormasiRoute
   '/api/sscasn/options': typeof ApiSscasnOptionsRoute
+  '/portfolio/$token/{-$slug}': typeof PortfolioTokenChar123SlugChar125Route
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/cv-review/': typeof AuthenticatedCvReviewIndexRoute
   '/_authenticated/cv/': typeof AuthenticatedCvIndexRoute
@@ -778,7 +779,6 @@ export interface FileRouteTypes {
     | '/manifest/webmanifest'
     | '/payment/cancel'
     | '/payment/success'
-    | '/portfolio/$token'
     | '/security/txt'
     | '/share/$token'
     | '/sitemap/xml'
@@ -802,6 +802,7 @@ export interface FileRouteTypes {
     | '/api/sscasn/detail'
     | '/api/sscasn/formasi'
     | '/api/sscasn/options'
+    | '/portfolio/$token/{-$slug}'
     | '/admin/'
     | '/cv-review/'
     | '/cv/'
@@ -856,7 +857,6 @@ export interface FileRouteTypes {
     | '/manifest/webmanifest'
     | '/payment/cancel'
     | '/payment/success'
-    | '/portfolio/$token'
     | '/security/txt'
     | '/share/$token'
     | '/sitemap/xml'
@@ -880,6 +880,7 @@ export interface FileRouteTypes {
     | '/api/sscasn/detail'
     | '/api/sscasn/formasi'
     | '/api/sscasn/options'
+    | '/portfolio/$token/{-$slug}'
     | '/admin'
     | '/cv-review'
     | '/cv'
@@ -936,7 +937,6 @@ export interface FileRouteTypes {
     | '/manifest/webmanifest'
     | '/payment/cancel'
     | '/payment/success'
-    | '/portfolio/$token'
     | '/security/txt'
     | '/share/$token'
     | '/sitemap/xml'
@@ -960,6 +960,7 @@ export interface FileRouteTypes {
     | '/api/sscasn/detail'
     | '/api/sscasn/formasi'
     | '/api/sscasn/options'
+    | '/portfolio/$token/{-$slug}'
     | '/_authenticated/admin/'
     | '/_authenticated/cv-review/'
     | '/_authenticated/cv/'
@@ -1003,7 +1004,6 @@ export interface RootRouteChildren {
   ManifestWebmanifestRoute: typeof ManifestWebmanifestRoute
   PaymentCancelRoute: typeof PaymentCancelRoute
   PaymentSuccessRoute: typeof PaymentSuccessRoute
-  PortfolioTokenRoute: typeof PortfolioTokenRoute
   SecurityTxtRoute: typeof SecurityTxtRoute
   ShareTokenRoute: typeof ShareTokenRoute
   SitemapXmlRoute: typeof SitemapXmlRoute
@@ -1011,6 +1011,7 @@ export interface RootRouteChildren {
   ApiSscasnDetailRoute: typeof ApiSscasnDetailRoute
   ApiSscasnFormasiRoute: typeof ApiSscasnFormasiRoute
   ApiSscasnOptionsRoute: typeof ApiSscasnOptionsRoute
+  PortfolioTokenChar123SlugChar125Route: typeof PortfolioTokenChar123SlugChar125Route
 }
 
 declare module '@tanstack/react-router' {
@@ -1330,13 +1331,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PaymentSuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/portfolio/$token': {
-      id: '/portfolio/$token'
-      path: '/portfolio/$token'
-      fullPath: '/portfolio/$token'
-      preLoaderRoute: typeof PortfolioTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/security/txt': {
       id: '/security/txt'
       path: '/security/txt'
@@ -1524,6 +1518,13 @@ declare module '@tanstack/react-router' {
       path: '/api/sscasn/options'
       fullPath: '/api/sscasn/options'
       preLoaderRoute: typeof ApiSscasnOptionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portfolio/$token/{-$slug}': {
+      id: '/portfolio/$token/{-$slug}'
+      path: '/portfolio/$token/{-$slug}'
+      fullPath: '/portfolio/$token/{-$slug}'
+      preLoaderRoute: typeof PortfolioTokenChar123SlugChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/tools/cover-letter/$cvId': {
@@ -1760,7 +1761,6 @@ const rootRouteChildren: RootRouteChildren = {
   ManifestWebmanifestRoute: ManifestWebmanifestRoute,
   PaymentCancelRoute: PaymentCancelRoute,
   PaymentSuccessRoute: PaymentSuccessRoute,
-  PortfolioTokenRoute: PortfolioTokenRoute,
   SecurityTxtRoute: SecurityTxtRoute,
   ShareTokenRoute: ShareTokenRoute,
   SitemapXmlRoute: SitemapXmlRoute,
@@ -1768,6 +1768,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSscasnDetailRoute: ApiSscasnDetailRoute,
   ApiSscasnFormasiRoute: ApiSscasnFormasiRoute,
   ApiSscasnOptionsRoute: ApiSscasnOptionsRoute,
+  PortfolioTokenChar123SlugChar125Route: PortfolioTokenChar123SlugChar125Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

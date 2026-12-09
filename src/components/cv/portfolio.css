@@ -92,20 +92,31 @@
   width: 1.1rem;
   height: 1.1rem;
 }
-.folio-brand svg {
+.folio-brand img {
   width: 2rem;
   height: 2rem;
-  padding: 0.3rem;
-  background: var(--hero-kicker);
-  border-radius: 0.4rem;
-  color: var(--hero-bg);
+  border-radius: 0.5rem;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
 }
+/* Hero: foto di kiri, teks di kanan; di situs publik tingginya pas satu layar. */
 .folio-hero-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(2rem, 5vw, 4.5rem);
+  padding-block: clamp(1.5rem, 3.5vh, 3rem);
+}
+/* 4.125rem = tinggi bar atas (tombol 44px + padding + garis) */
+.folio-bar + .folio-hero .folio-hero-inner {
+  min-height: calc(100vh - 4.125rem);
+  min-height: calc(100svh - 4.125rem);
+}
+.folio-hero-text {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding-block: clamp(2.5rem, 6vw, 5rem);
+  align-items: flex-start;
+  min-width: 0;
 }
 .folio-kicker {
   color: var(--hero-kicker);
@@ -122,10 +133,11 @@
   font-weight: var(--heading-weight);
 }
 .folio h1 {
-  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  font-size: clamp(2.1rem, 4vw, 3.7rem);
   line-height: 1.05;
   letter-spacing: -0.04em;
   margin: 0.5rem 0 0.4rem;
+  overflow-wrap: anywhere;
 }
 .folio-role {
   color: var(--hero-muted);
@@ -140,17 +152,16 @@
 }
 .folio-hero-bio {
   max-width: 62ch;
-  margin-top: 1.1rem;
+  margin-top: 0.9rem;
   color: var(--hero-muted);
-  font-size: clamp(1rem, 1.6vw, 1.12rem);
-  line-height: 1.7;
+  font-size: clamp(0.98rem, 1.4vw, 1.08rem);
+  line-height: 1.65;
 }
 .folio-hero-contact {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 0.5rem;
-  margin-top: 1.4rem;
+  margin-top: 1.1rem;
 }
 .folio-hero-contact :is(a, span) {
   display: inline-flex;
@@ -174,15 +185,17 @@
 .folio-stats {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   row-gap: 1rem;
-  margin-top: 1.9rem;
+  margin-top: 1.3rem;
 }
 .folio-stats > div {
   display: flex;
   flex-direction: column-reverse;
-  align-items: center;
+  align-items: flex-start;
   padding-inline: clamp(1rem, 3vw, 2rem);
+}
+.folio-stats > div:first-child {
+  padding-left: 0;
 }
 .folio-stats > div + div {
   border-left: 1px solid var(--hero-line);
@@ -190,7 +203,7 @@
 .folio-stats dd {
   font-family: var(--heading-font);
   font-weight: var(--heading-weight);
-  font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
   line-height: 1.05;
   letter-spacing: -0.03em;
 }
@@ -207,8 +220,26 @@
   color: var(--hero-muted);
 }
 .folio-actions {
-  justify-content: center;
-  margin-top: 2rem;
+  margin-top: 1.4rem;
+}
+/* Layar laptop yang pendek: rapatkan hero supaya tetap muat satu layar */
+@media (min-width: 46.01rem) and (max-height: 760px) {
+  .folio h1 {
+    font-size: clamp(2rem, 3.4vw, 3rem);
+  }
+  .folio-hero-bio {
+    margin-top: 0.6rem;
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+  .folio-hero-contact,
+  .folio-stats,
+  .folio-actions {
+    margin-top: 0.9rem;
+  }
+  .folio-portrait {
+    width: clamp(12rem, 22vw, 17rem);
+  }
 }
 .folio-actions :is(a, button) {
   border-radius: calc(var(--radius) * 0.7);
@@ -236,8 +267,7 @@
   overflow: hidden;
   display: grid;
   place-items: center;
-  width: clamp(7.5rem, 15vw, 10.5rem);
-  margin-bottom: 1.4rem;
+  width: clamp(13rem, 24vw, 20rem);
   aspect-ratio: 1;
   border-radius: 50% 50% 1rem 1rem;
   color: var(--portrait-ink);
@@ -268,7 +298,7 @@
   object-position: center 30%;
 }
 .folio-portrait span {
-  font-size: clamp(2.8rem, 5.5vw, 4rem);
+  font-size: clamp(3.4rem, 7vw, 6rem);
   font-style: italic;
 }
 
@@ -559,7 +589,7 @@
   border-bottom: 2px solid #111;
 }
 .folio[data-theme="kertas"] h1 {
-  font-size: clamp(2.6rem, 8vw, 6rem);
+  font-size: clamp(2.3rem, 4.6vw, 4.2rem);
   line-height: 0.95;
   letter-spacing: -0.06em;
 }
@@ -827,10 +857,7 @@
   background: #111111;
   color: #ffffff;
 }
-.folio[data-theme="pop"] .folio-brand svg {
-  background: #f7d55c;
-  color: #111111;
-}
+
 .folio[data-theme="pop"] .folio-hero {
   border-bottom: 3px solid #111111;
 }
@@ -843,7 +870,7 @@
   letter-spacing: 0.08em;
 }
 .folio[data-theme="pop"] h1 {
-  margin-top: 0.9rem;
+  margin-top: 0.7rem;
   text-transform: uppercase;
   letter-spacing: -0.03em;
   font-weight: 800;
@@ -1008,10 +1035,7 @@
   background: #1a1a1a;
   color: #ffffff;
 }
-.folio[data-theme="retro"] .folio-brand svg {
-  background: #ffdc58;
-  color: #1a1a1a;
-}
+
 .folio[data-theme="retro"] .folio-hero {
   background:
     radial-gradient(#1a1a1a 1px, transparent 1.2px) 0 0 / 18px 18px,
@@ -1027,7 +1051,7 @@
   background: #fffdf6;
 }
 .folio[data-theme="retro"] h1 {
-  margin-top: 0.9rem;
+  margin-top: 0.7rem;
   padding: 0.05em 0.3em 0.1em;
   background: #ffdc58;
   text-transform: uppercase;
@@ -1042,7 +1066,7 @@
   content: "> ";
 }
 .folio[data-theme="retro"] .folio-hero-bio {
-  padding: 1rem 1.2rem;
+  padding: 0.7rem 1rem;
   border: 2px solid #1a1a1a;
   border-radius: var(--radius);
   background: #fffdf6;
@@ -1088,8 +1112,8 @@
   filter: none;
 }
 .folio[data-theme="retro"] .folio-stats > div {
-  margin-inline: 0.35rem;
-  padding: 0.6rem 1.1rem;
+  margin-inline: 0 0.7rem;
+  padding: 0.45rem 0.95rem;
   border: 2px solid #1a1a1a;
   border-radius: 0.6rem;
   background: #fffdf6;
@@ -1191,15 +1215,66 @@
   .folio-about-inner {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* Ponsel: foto kecil di samping nama, sisanya selebar layar */
+  .folio-hero-inner {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    column-gap: 1rem;
+    align-items: start;
+    align-content: center;
+    padding-block: 1.5rem 1.75rem;
+  }
+  .folio-hero-text {
+    display: contents;
+  }
   .folio-portrait {
-    width: 7rem;
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: center;
+    width: 5.5rem;
+  }
+  .folio-portrait span {
+    font-size: 2.2rem;
+  }
+  .folio-kicker,
+  .folio h1,
+  .folio-role {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .folio h1 {
+    font-size: clamp(1.7rem, 7.5vw, 2.3rem);
+    margin: 0.35rem 0 0.2rem;
+  }
+  .folio[data-theme="kertas"] h1 {
+    font-size: clamp(1.8rem, 8vw, 2.4rem);
+  }
+  .folio-role {
+    font-size: 1rem;
+  }
+  .folio-hero-bio,
+  .folio-hero-contact,
+  .folio-stats,
+  .folio-actions {
+    grid-column: 1 / -1;
+  }
+  .folio-hero-bio {
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+  .folio-hero-contact :is(a, span) {
+    padding-inline: 0.8rem;
+    font-size: 0.88rem;
   }
   .folio-stats {
     flex-wrap: nowrap;
     width: 100%;
   }
+  .folio-stats > div:first-child {
+    padding-left: 0.5rem;
+  }
   .folio-stats > div {
     flex: 1 1 0;
+    align-items: center;
     min-width: 0;
     padding-inline: 0.5rem;
   }
@@ -1214,7 +1289,11 @@
   }
   .folio[data-theme="retro"] .folio-stats > div {
     margin-inline: 0.2rem;
-    padding: 0.55rem 0.25rem;
+    padding: 0.45rem 0.25rem;
+  }
+  .folio[data-theme="retro"] .folio-hero-bio {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.93rem;
   }
   .folio-work,
   .folio[data-theme="kertas"] .folio-work {

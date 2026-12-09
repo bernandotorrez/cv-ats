@@ -8,7 +8,7 @@ type SeoInput = {
   description: string;
   path: string;
   image?: string;
-  type?: "website" | "article";
+  type?: "website" | "article" | "profile";
   keywords?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;

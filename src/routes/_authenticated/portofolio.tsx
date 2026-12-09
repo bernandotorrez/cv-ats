@@ -33,7 +33,7 @@ import { useAuth } from "@/lib/auth-context";
 import { emptyCv, type CvData, type TemplateId } from "@/lib/cv-types";
 import {
   portfolioReadiness,
-  publicCvUrl,
+  publicPortfolioUrl,
   readPortfolioProjects,
   readPortfolioTheme,
   type ReadinessItem,
@@ -222,7 +222,7 @@ function PortfolioWorkspace({
   const readiness = portfolioReadiness(cvData, projects);
   const shareUrl =
     publishAccess && cv.portfolio_published && cv.portfolio_token
-      ? publicCvUrl("portfolio", cv.portfolio_token)
+      ? publicPortfolioUrl(cv.portfolio_token, cvData.personal.fullName)
       : "";
 
   const latest = useRef({ projects, theme, key });
