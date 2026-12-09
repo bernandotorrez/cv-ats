@@ -1,3 +1,4 @@
+import { publicCvUrl } from "@/lib/portfolio";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -208,8 +209,9 @@ function CvListPage() {
   const handleToggleShare = async (cv: CvRow) => {
     if (cv.share_enabled) {
       setShareGenerating(true);
-      await supabase.from("cvs").update({ share_enabled: false }).eq("id", cv.id);
+      const { error } = await supabase.from("cvs").update({ share_enabled: false }).eq("id", cv.id);
       setShareGenerating(false);
+      if (error) return toast.error("Gagal menonaktifkan tautan. Coba lagi.");
       toast.success("Link share dinonaktifkan");
       load();
       return;
@@ -247,9 +249,14 @@ function CvListPage() {
     if (!shareCv?.share_token) return;
     const link =
       kind === "portfolio"
-        ? `https://cvpintar.web.id/portfolio/${shareCv.share_token}`
-        : `https://cvpintar.web.id/share/${shareCv.share_token}`;
-    await navigator.clipboard.writeText(link);
+        ? publicCvUrl("portfolio", shareCv.share_token)
+        : publicCvUrl("share", shareCv.share_token);
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      toast.error("Salin tautan dari kolom alamat di dialog.");
+      return;
+    }
     setCopiedLink(kind);
     toast.success(kind === "portfolio" ? "Link portfolio disalin!" : "Link CV disalin!");
     setTimeout(() => setCopiedLink(null), 2000);
@@ -311,6 +318,9 @@ function CvListPage() {
           </p>
         </div>
         <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+          <Button asChild variant="outline" className="h-11 rounded-xl">
+            <Link to="/portofolio"><ExternalLink aria-hidden="true" /> Portofolio</Link>
+          </Button>
           {limits.enableCvReview && (
             <Link
               to="/cv-review"
@@ -716,7 +726,7 @@ function CvListPage() {
                 <Input
                   ref={shareInputRef}
                   readOnly
-                  value={`https://cvpintar.web.id/share/${shareCv?.share_token || ""}`}
+                  value={publicCvUrl("share", shareCv?.share_token || "")}
                   aria-label="Link Shared CV"
                   className="h-10 font-mono text-sm"
                   onClick={(e) => (e.target as HTMLInputElement).select()}
@@ -742,7 +752,7 @@ function CvListPage() {
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Input
                   readOnly
-                  value={`https://cvpintar.web.id/portfolio/${shareCv?.share_token || ""}`}
+                  value={publicCvUrl("portfolio", shareCv?.share_token || "")}
                   aria-label="Link portfolio publik"
                   className="h-10 font-mono text-sm"
                   onClick={(e) => (e.target as HTMLInputElement).select()}
@@ -766,7 +776,7 @@ function CvListPage() {
               <span className="text-xs text-gray-600">Bagikan via:</span>
               <div className="flex gap-2">
                 <WhatsAppShare
-                  shareUrl={`https://cvpintar.web.id/share/${shareCv?.share_token || ""}`}
+                  shareUrl={publicCvUrl("share", shareCv?.share_token || "")}
                   cvId={shareCv?.id}
                   size="sm"
                 />
@@ -776,7 +786,7 @@ function CvListPage() {
                   className="gap-1"
                   onClick={() =>
                     window.open(
-                      `https://cvpintar.web.id/portfolio/${shareCv?.share_token}`,
+                      publicCvUrl("portfolio", shareCv?.share_token || ""),
                       "_blank",
                     )
                   }
@@ -936,6 +946,11 @@ function CvCard({
             <MoreHorizontal aria-hidden="true" className="h-5 w-5" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" sideOffset={8} className="w-60 rounded-2xl p-1.5">
+            <DropdownMenuItem asChild className={menuItem}>
+              <Link to="/portofolio" search={{ cvId: cv.id }}>
+                <ExternalLink className="h-4 w-4 text-green-700" /> Edit portofolio
+              </Link>
+            </DropdownMenuItem>
             {limits.enableCvReview && (
               <DropdownMenuItem asChild className={menuItem}>
                 <Link to="/cv-review/$cvId" params={{ cvId: cv.id }}>

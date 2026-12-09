@@ -1,3 +1,4 @@
+import { publicCvUrl } from "@/lib/portfolio";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -118,6 +119,9 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/cv/$id")({
+  validateSearch: (search): { guided?: string } => ({
+    ...(String(search.guided) === "true" && { guided: "true" }),
+  }),
   head: () =>
     buildSeo({
       title: "Edit CV — CV Pintar",
@@ -140,7 +144,7 @@ function CvEditorPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { checkout, pending: checkoutPending } = useCheckout();
-  const search = Route.useSearch() as { guided?: string };
+  const search = Route.useSearch();
   const [title, setTitle] = useState("CV Baru");
   const [templateId, setTemplateId] = useState<TemplateId>("jakarta");
   const [targetRole, setTargetRole] = useState("");
@@ -159,6 +163,7 @@ function CvEditorPage() {
   const [chatOpen, setChatOpen] = useState(false);
   const [shareEnabled, setShareEnabled] = useState(false);
   const [shareToken, setShareToken] = useState<string | null>(null);
+  const shareUrl = publicCvUrl("share", shareToken || "");
   const [copied, setCopied] = useState(false);
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [shareGenerating, setShareGenerating] = useState(false);
@@ -369,7 +374,12 @@ function CvEditorPage() {
     if (shareEnabled) {
       // Disable share
       setShareGenerating(true);
-      await (supabase as any).from("cvs").update({ share_enabled: false }).eq("id", id);
+      const { error } = await supabase.from("cvs").update({ share_enabled: false }).eq("id", id);
+      if (error) {
+        setShareGenerating(false);
+        toast.error("Gagal menonaktifkan tautan. Coba lagi.");
+        return;
+      }
       setShareEnabled(false);
       setShowShareDialog(false);
       setShareGenerating(false);
@@ -410,8 +420,13 @@ function CvEditorPage() {
 
   const handleCopyShareLink = async () => {
     if (!shareToken) return;
-    const link = `https://cvpintar.web.id/share/${shareToken}`;
-    await navigator.clipboard.writeText(link);
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      shareInputRef.current?.select();
+      toast.error("Salin tautan dari kolom alamat di dialog.");
+      return;
+    }
     setCopied(true);
     toast.success("Link disalin!");
     setTimeout(() => setCopied(false), 2000);
@@ -878,7 +893,10 @@ function CvEditorPage() {
         saving={saving}
         shareEnabled={shareEnabled}
         shareGenerating={shareGenerating}
-        onToggleShare={handleToggleShare}
+        onToggleShare={() => {
+          if (shareEnabled) setShowShareDialog(true);
+          else void handleToggleShare();
+        }}
         chatOpen={chatOpen}
         onToggleChat={() => setChatOpen(!chatOpen)}
         showNav={showNav}
@@ -1452,16 +1470,16 @@ function CvEditorPage() {
           if (!open) setCopied(false);
         }}
       >
-        <DialogContent className="sm:max-w-md rounded-2xl">
+        <DialogContent className="portfolio-share-dialog w-[95vw] max-h-[90dvh] overflow-y-auto sm:max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3 text-lg">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
                 <Link2 className="h-5 w-5 text-primary" />
               </span>
-              <span>CV Siap Dibagikan!</span>
+              <span>Bagikan CV</span>
             </DialogTitle>
             <DialogDescription className="text-sm">
-              Bagikan link ini agar orang lain bisa melihat CV kamu.
+              Siapa pun dengan tautan ini bisa membuka CV kamu.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -1470,7 +1488,8 @@ function CvEditorPage() {
                 <Input
                   ref={shareInputRef}
                   readOnly
-                  value={`https://cvpintar.web.id/share/${shareToken || ""}`}
+                  aria-label="Tautan publik"
+                  value={shareUrl}
                   className="font-mono text-sm h-11 border-0 bg-transparent focus-visible:ring-0"
                   onClick={(e) => (e.target as HTMLInputElement).select()}
                 />
@@ -1484,11 +1503,10 @@ function CvEditorPage() {
                 </Button>
               </div>
             </div>
-            <div className="flex items-center justify-between rounded-xl bg-muted/50 px-4 py-3">
-              <span className="text-xs text-muted-foreground">📤 Bagikan via:</span>
+            <div className="flex flex-wrap items-center rounded-xl bg-muted/50 px-4 py-3">
               <div className="flex gap-2">
                 <WhatsAppShare
-                  shareUrl={`https://cvpintar.web.id/share/${shareToken || ""}`}
+                  shareUrl={shareUrl}
                   cvId={id}
                   fullName={data?.personal?.fullName}
                   size="sm"
@@ -1498,7 +1516,7 @@ function CvEditorPage() {
                   size="sm"
                   className="gap-1.5 rounded-xl"
                   onClick={() =>
-                    window.open(`https://cvpintar.web.id/share/${shareToken}`, "_blank")
+                    window.open(shareUrl, "_blank", "noopener,noreferrer")
                   }
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -1509,10 +1527,10 @@ function CvEditorPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="w-full text-muted-foreground hover:text-destructive gap-1.5"
+              className="h-auto min-h-11 w-full whitespace-normal text-gray-700 hover:text-destructive gap-1.5"
               onClick={() => handleToggleShare()}
             >
-              <ShieldX className="h-4 w-4" /> Nonaktifkan Link Share
+              <ShieldX className="h-4 w-4" /> Nonaktifkan tautan CV dan portofolio
             </Button>
           </div>
         </DialogContent>

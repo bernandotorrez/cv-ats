@@ -189,6 +189,7 @@ export type Database = {
         Row: {
           created_at: string;
           data: Json;
+          portfolio_projects: Json;
           id: string;
           share_enabled: boolean;
           share_token: string | null;
@@ -201,6 +202,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           data?: Json;
+          portfolio_projects?: Json;
           id?: string;
           share_enabled?: boolean;
           share_token?: string | null;
@@ -213,6 +215,7 @@ export type Database = {
         Update: {
           created_at?: string;
           data?: Json;
+          portfolio_projects?: Json;
           id?: string;
           share_enabled?: boolean;
           share_token?: string | null;

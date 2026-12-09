@@ -39,6 +39,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedJobMatchRouteImport } from './routes/_authenticated/job-match'
 import { Route as AuthenticatedLamaranRouteImport } from './routes/_authenticated/lamaran'
 import { Route as AuthenticatedPembayaranRouteImport } from './routes/_authenticated/pembayaran'
+import { Route as AuthenticatedPortofolioRouteImport } from './routes/_authenticated/portofolio'
 import { Route as AuthenticatedReferralRouteImport } from './routes/_authenticated/referral'
 import { Route as AuthenticatedSimulasiWawancaraRouteImport } from './routes/_authenticated/simulasi-wawancara'
 import { Route as AuthenticatedTryoutRouteImport } from './routes/_authenticated/tryout'
@@ -234,6 +235,11 @@ const AuthenticatedLamaranRoute = AuthenticatedLamaranRouteImport.update({
 const AuthenticatedPembayaranRoute = AuthenticatedPembayaranRouteImport.update({
   id: '/pembayaran',
   path: '/pembayaran',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedPortofolioRoute = AuthenticatedPortofolioRouteImport.update({
+  id: '/portofolio',
+  path: '/portofolio',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedReferralRoute = AuthenticatedReferralRouteImport.update({
@@ -518,6 +524,7 @@ export interface FileRoutesByFullPath {
   '/job-match': typeof AuthenticatedJobMatchRoute
   '/lamaran': typeof AuthenticatedLamaranRoute
   '/pembayaran': typeof AuthenticatedPembayaranRoute
+  '/portofolio': typeof AuthenticatedPortofolioRoute
   '/referral': typeof AuthenticatedReferralRoute
   '/simulasi-wawancara': typeof AuthenticatedSimulasiWawancaraRouteWithChildren
   '/tryout': typeof AuthenticatedTryoutRouteWithChildren
@@ -595,6 +602,7 @@ export interface FileRoutesByTo {
   '/job-match': typeof AuthenticatedJobMatchRoute
   '/lamaran': typeof AuthenticatedLamaranRoute
   '/pembayaran': typeof AuthenticatedPembayaranRoute
+  '/portofolio': typeof AuthenticatedPortofolioRoute
   '/referral': typeof AuthenticatedReferralRoute
   '/simulasi-wawancara': typeof AuthenticatedSimulasiWawancaraRouteWithChildren
   '/tryout': typeof AuthenticatedTryoutRouteWithChildren
@@ -675,6 +683,7 @@ export interface FileRoutesById {
   '/_authenticated/job-match': typeof AuthenticatedJobMatchRoute
   '/_authenticated/lamaran': typeof AuthenticatedLamaranRoute
   '/_authenticated/pembayaran': typeof AuthenticatedPembayaranRoute
+  '/_authenticated/portofolio': typeof AuthenticatedPortofolioRoute
   '/_authenticated/referral': typeof AuthenticatedReferralRoute
   '/_authenticated/simulasi-wawancara': typeof AuthenticatedSimulasiWawancaraRouteWithChildren
   '/_authenticated/tryout': typeof AuthenticatedTryoutRouteWithChildren
@@ -755,6 +764,7 @@ export interface FileRouteTypes {
     | '/job-match'
     | '/lamaran'
     | '/pembayaran'
+    | '/portofolio'
     | '/referral'
     | '/simulasi-wawancara'
     | '/tryout'
@@ -832,6 +842,7 @@ export interface FileRouteTypes {
     | '/job-match'
     | '/lamaran'
     | '/pembayaran'
+    | '/portofolio'
     | '/referral'
     | '/simulasi-wawancara'
     | '/tryout'
@@ -911,6 +922,7 @@ export interface FileRouteTypes {
     | '/_authenticated/job-match'
     | '/_authenticated/lamaran'
     | '/_authenticated/pembayaran'
+    | '/_authenticated/portofolio'
     | '/_authenticated/referral'
     | '/_authenticated/simulasi-wawancara'
     | '/_authenticated/tryout'
@@ -1211,6 +1223,13 @@ declare module '@tanstack/react-router' {
       path: '/pembayaran'
       fullPath: '/pembayaran'
       preLoaderRoute: typeof AuthenticatedPembayaranRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/portofolio': {
+      id: '/_authenticated/portofolio'
+      path: '/portofolio'
+      fullPath: '/portofolio'
+      preLoaderRoute: typeof AuthenticatedPortofolioRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/referral': {
@@ -1629,6 +1648,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedJobMatchRoute: typeof AuthenticatedJobMatchRoute
   AuthenticatedLamaranRoute: typeof AuthenticatedLamaranRoute
   AuthenticatedPembayaranRoute: typeof AuthenticatedPembayaranRoute
+  AuthenticatedPortofolioRoute: typeof AuthenticatedPortofolioRoute
   AuthenticatedReferralRoute: typeof AuthenticatedReferralRoute
   AuthenticatedSimulasiWawancaraRoute: typeof AuthenticatedSimulasiWawancaraRouteWithChildren
   AuthenticatedTryoutRoute: typeof AuthenticatedTryoutRouteWithChildren
@@ -1653,6 +1673,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedJobMatchRoute: AuthenticatedJobMatchRoute,
   AuthenticatedLamaranRoute: AuthenticatedLamaranRoute,
   AuthenticatedPembayaranRoute: AuthenticatedPembayaranRoute,
+  AuthenticatedPortofolioRoute: AuthenticatedPortofolioRoute,
   AuthenticatedReferralRoute: AuthenticatedReferralRoute,
   AuthenticatedSimulasiWawancaraRoute:
     AuthenticatedSimulasiWawancaraRouteWithChildren,

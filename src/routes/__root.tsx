@@ -442,6 +442,7 @@ function RootComponent() {
     "/job-match",
     "/lamaran",
     "/pembayaran",
+    "/portofolio",
     "/referral",
     "/score",
     "/simulasi-wawancara",

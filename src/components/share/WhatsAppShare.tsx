@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { SITE_URL } from "@/lib/seo";
 
 interface Props {
   shareUrl: string;
+  portfolio?: boolean;
   cvId?: string;
   fullName?: string;
   variant?: "default" | "outline" | "ghost";
@@ -19,15 +19,18 @@ const WHATSAPP_ICON = (
 
 export function WhatsAppShare({
   shareUrl,
+  portfolio = false,
   cvId,
   fullName,
   variant = "outline",
   size = "sm",
   className,
 }: Props) {
-  const message = fullName
-    ? `✨ Lihat CV ATS-friendly ${fullName}! Dibuat dalam 1 menit pakai cvpintar.web.id\n\n${shareUrl}`
-    : `✨ CV ATS-friendly yang siap melamar! Dibuat dalam 1 menit pakai cvpintar.web.id\n\n${shareUrl}`;
+  const message = portfolio
+    ? `Lihat portofolio${fullName ? " " + fullName : " saya"}\n\n${shareUrl}`
+    : fullName
+      ? `✨ Lihat CV ATS-friendly ${fullName}! Dibuat dalam 1 menit pakai cvpintar.web.id\n\n${shareUrl}`
+      : `✨ CV ATS-friendly yang siap melamar! Dibuat dalam 1 menit pakai cvpintar.web.id\n\n${shareUrl}`;
 
   const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
 
@@ -47,7 +50,7 @@ export function WhatsAppShare({
     <Button
       variant={variant}
       size={size}
-      className={`gap-1.5 bg-[#25D366] text-white hover:bg-[#20bd5a] border-[#25D366] ${className}`}
+      className={`gap-1.5 bg-[#11633a] text-white hover:bg-[#0b4d2c] hover:text-white border-[#11633a] ${className}`}
       onClick={() => {
         trackShare();
         window.open(waUrl, "_blank", "noopener,noreferrer");
