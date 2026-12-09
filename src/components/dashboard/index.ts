@@ -16,3 +16,4 @@ export { AiRecommendations, getRecommendations } from "./ai-recommendations";
 export { MentoringCta } from "./mentoring-cta";
 export { OnboardingWizard } from "./onboarding-wizard";
 export { LowScoreOnboarding } from "./low-score-onboarding";
+export { FeatureCarousel } from "./feature-carousel";

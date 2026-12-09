@@ -34,6 +34,7 @@ import {
   MentoringCta,
   OnboardingWizard,
   LowScoreOnboarding,
+  FeatureCarousel,
 } from "@/components/dashboard";
 import {
   FileText,
@@ -878,6 +879,9 @@ function DashboardPage() {
           </Button>
         </div>
       </header>
+
+      {/* Sorotan fitur: Portofolio (baru) & Tryout SKD */}
+      <FeatureCarousel />
 
       {/* Langkah berikutnya */}
       <NextStepCard
