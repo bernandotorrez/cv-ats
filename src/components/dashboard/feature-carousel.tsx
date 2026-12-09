@@ -2,6 +2,8 @@
  * FeatureCarousel — banner ringkas di dashboard untuk fitur Portofolio (baru) dan Tryout SKD.
  * Tingginya disamakan dengan kartu "Langkah berikutnya" supaya keduanya muat dalam satu layar.
  * Bisa digeser (swipe/drag), diklik panah kiri-kanan, atau dipilih lewat titik.
+ * Berganti otomatis tiap 5 detik; berhenti sementara saat disorot/difokus, bisa dijeda
+ * lewat tombol, dan tidak berputar bila pengguna memilih "kurangi gerakan".
  */
 import { Link } from "@tanstack/react-router";
 import {
@@ -10,6 +12,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  Pause,
+  Play,
   Sparkles,
   Trophy,
   X,
@@ -36,10 +40,32 @@ import { PORTFOLIO_THEMES, readPortfolioProjects, type PortfolioTheme } from "@/
 import { cn } from "@/lib/utils";
 
 const SLIDES = ["Portofolio", "Tryout SKD"] as const;
+const AUTOPLAY_MS = 5000;
 
 export function FeatureCarousel() {
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
+  // Dijeda lewat tombol (bertahan) vs. berhenti sementara saat disorot/difokus.
+  const [playing, setPlaying] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+
+  // Hormati pengaturan "kurangi gerakan": jangan berputar otomatis.
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (query.matches) setPlaying(false);
+  }, []);
+
+  const rotating = playing && !hovered && !focused;
+
+  // Timer dimulai ulang setiap kali slide berganti (otomatis maupun manual).
+  useEffect(() => {
+    if (!api || !rotating) return;
+    const timer = window.setTimeout(() => {
+      if (document.visibilityState === "visible") api.scrollNext();
+    }, AUTOPLAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [api, rotating, current]);
 
   useEffect(() => {
     if (!api) return;
@@ -60,9 +86,16 @@ export function FeatureCarousel() {
       aria-roledescription="carousel"
       aria-label="Sorotan fitur"
       className="relative overflow-hidden rounded-3xl shadow-lg shadow-black/10"
+      onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      // Hanya fokus keyboard yang menjeda; klik mouse pada panah tidak menghentikan putaran.
+      onFocus={(event) => setFocused(event.target.matches(":focus-visible"))}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+      }}
     >
       <Carousel setApi={setApi} opts={{ loop: true, align: "start" }} className="w-full">
-        <CarouselContent className="-ml-0">
+        <CarouselContent className="-ml-0" aria-live={rotating ? "off" : "polite"}>
           <CarouselItem
             className="pl-0"
             role="group"
@@ -84,6 +117,18 @@ export function FeatureCarousel() {
 
       {/* Kontrol di pojok kanan atas, menumpang di atas slide supaya banner tetap pendek */}
       <div className="absolute right-2 top-2 flex items-center sm:right-3 sm:top-3">
+        <button
+          type="button"
+          onClick={() => setPlaying((value) => !value)}
+          aria-label={playing ? "Jeda pergantian banner otomatis" : "Putar banner otomatis"}
+          className="grid size-11 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          {playing ? (
+            <Pause aria-hidden="true" className="size-4" />
+          ) : (
+            <Play aria-hidden="true" className="size-4" />
+          )}
+        </button>
         <button
           type="button"
           onClick={() => api?.scrollPrev()}
