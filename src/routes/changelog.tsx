@@ -77,8 +77,58 @@ type Release = {
 const changelog: Release[] = [
   {
     version: APP_VERSION,
+    date: "11 Desember 2026",
+    title: "Kendali Privasi Portofolio, Link Bernama & AI Saran yang Lebih Kaya",
+    summary:
+      "Kamu kini memegang kendali penuh atas data di portofolio: pilih data mana yang tampil, dan tentukan sendiri apakah portofolio boleh muncul di Google. Link portofolio memakai namamu, tampilan hero pas satu layar dengan foto di kiri, dashboard punya navigasi antarbagian, dan AI Saran memberi 5 opsi yang lebih tajam.",
+    highlights: [
+      {
+        icon: ShieldCheck,
+        type: "Fitur baru",
+        short: "Pilih data yang tampil di portofolio",
+        text: 'Kartu "Data yang ditampilkan" berisi sakelar untuk foto, nomor HP, email, lokasi, LinkedIn & website, posisi, ringkasan, pengalaman, pendidikan, skill, sertifikat, dan bahasa. Data yang dimatikan tidak dikirim ke situs sama sekali, bukan sekadar disembunyikan. Nama lengkap selalu tampil sebagai identitas portofolio.',
+      },
+      {
+        icon: FileSearch,
+        type: "Fitur baru",
+        short: "Tampilkan di Google (opsional)",
+        text: 'Sesuai UU Pelindungan Data Pribadi, portofolio tidak diindeks Google sampai kamu sendiri menyalakan "Tampilkan di Google", termasuk portofolio yang sudah terbit. Sebelum menyalakan, kamu bisa melihat daftar data yang akan terlihat, dengan data pribadi dipisahkan. Begitu diizinkan, portofolio masuk sitemap dan tampil rapi di hasil pencarian dengan judul, deskripsi, dan data profil terstruktur.',
+      },
+      {
+        icon: Share2,
+        type: "Peningkatan",
+        short: "Link portofolio pakai namamu",
+        text: "Link portofolio kini memuat namamu, misalnya cvpintar.web.id/portfolio/…/nama-kamu, sehingga lebih meyakinkan saat dibagikan. Link lama tetap berfungsi dan otomatis diarahkan ke alamat baru, begitu juga saat nama di CV berubah.",
+      },
+      {
+        icon: Maximize2,
+        type: "Peningkatan",
+        short: "Hero portofolio pas satu layar",
+        text: 'Di semua desain, foto kini di kiri dan nama, posisi, bio, kontak, serta statistik di kanan, dengan tinggi pas satu layar, jadi sekali scroll langsung masuk ke "Tentang saya". Di HP, foto kecil tampil di samping nama. Bar atas portofolio memakai logo CV Pintar.',
+      },
+      {
+        icon: LayoutDashboard,
+        type: "Peningkatan",
+        short: "Navigasi antarbagian di dashboard",
+        text: "Dashboard punya navigasi ke tiap bagian: CV saya, Tryout, Paket, Tools AI, Rekomendasi, dan lainnya. Di desktop tampil sebagai daftar di kanan, di tablet dan HP sebagai baris tombol yang menempel di atas sehingga tidak bertabrakan dengan menu bawah. Banner Portofolio dan Tryout SKD kini lebih ringkas dan berganti otomatis setiap 5 detik.",
+      },
+      {
+        icon: Sparkles,
+        type: "Peningkatan",
+        short: "AI Saran: 5 opsi, minimal 5 poin",
+        text: "AI Saran kini memberi 5 opsi dengan sudut berbeda, dan deskripsi pengalaman kerja berisi minimal 5 poin per opsi, termasuk saat deskripsi masih kosong. AI Saran dan Perbaiki Teks memakai contoh tulisan yang kuat serta pemeriksaan akhir agar tidak mengarang fakta, tidak mengulang kata kerja, dan menyebut tools secara spesifik.",
+      },
+      {
+        icon: Wrench,
+        type: "Perbaikan",
+        text: 'Tombol "Buat ulang" di panel AI Saran kini tetap memakai isi deskripsi dan item yang sedang diisi, sehingga hasilnya tidak lagi generik.',
+      },
+    ],
+  },
+  {
+    version: "v1.14.0-live",
     date: "9 Desember 2026",
-    title: "Portofolio Baru dengan 4 Desain & 2 Template CV Baru",
+    title: "Portofolio Baru dengan 6 Desain & 4 Template CV Baru",
     summary:
       "Portofolio kini punya halaman sendiri yang lebih mudah dikelola: simpan otomatis, karya bisa diurutkan, dan ada 6 desain situs untuk dipilih, termasuk gaya neobrutalism. Foto, bio, kontak, dan total pengalaman kerjamu tampil di bagian atas, dan ada 4 template CV baru: Solo yang ATS-friendly, Lombok yang kreatif, serta Kupang dan Cirebon bergaya neobrutalism. Plus penjelajah Formasi CPNS 2026 untuk memetakan peluang lolos.",
     highlights: [
@@ -652,7 +702,8 @@ function ChangelogPage() {
           <>
             Semua fitur baru, peningkatan, dan perbaikan CV Pintar tercatat di sini.{" "}
             <strong className="font-semibold text-gray-900">
-              Terbaru: 6 desain portofolio dan 4 template CV baru, termasuk gaya neobrutalism.
+              Terbaru: kendali privasi portofolio, pilih data yang tampil dan izinkan tampil di
+              Google sesuai UU PDP.
             </strong>
           </>
         }

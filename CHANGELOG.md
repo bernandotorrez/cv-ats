@@ -5,6 +5,25 @@ Semua perubahan penting pada proyek ini akan didokumentasikan dalam file ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 dan proyek ini mengikuti [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v1.15.0-live] - 2026-12-11
+
+### Fitur Baru
+
+- Pilih data yang tampil di portofolio lewat sakelar per data (foto, nomor HP, email, lokasi, tautan, posisi, ringkasan, pengalaman, pendidikan, skill, sertifikat, bahasa). Data yang dimatikan disaring server sebelum dikirim ke pengunjung; nama selalu tampil.
+- "Tampilkan di Google" per portofolio, mati secara default sesuai UU Pelindungan Data Pribadi. Tanpa izin halaman memakai noindex dan tidak masuk sitemap; waktu perubahan izin dicatat.
+
+### Peningkatan
+
+- Link portofolio memakai slug nama (`/portfolio/<token>/<nama>`); link lama diarahkan otomatis.
+- SEO portofolio yang diizinkan: judul, deskripsi, canonical, og:profile, JSON-LD ProfilePage, dan masuk sitemap.xml.
+- Hero semua desain portofolio: foto di kiri, teks di kanan, pas satu layar; logo CV Pintar di bar atas.
+- Dashboard: navigasi antarbagian (rail kanan di desktop, baris chip di tablet & HP), banner ringkas yang berganti otomatis setiap 5 detik.
+- AI Saran memberi 5 opsi (pengalaman minimal 5 poin); prompt AI Saran dan Perbaiki Teks diperkuat.
+
+### Perbaikan
+
+- "Buat ulang" di AI Saran tetap memakai konteks isi dan item yang sedang diisi.
+
 ## [v1.14.0-live] - 2026-12-09
 
 ### Fitur Baru
