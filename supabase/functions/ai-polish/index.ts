@@ -88,7 +88,18 @@ Deno.serve(async (req: Request) => {
 3. Perbaiki ejaan, tata bahasa, dan istilah teknis (penulisan standar, mis. "Microsoft Excel", "JavaScript").
 4. Format: bullet points, setiap poin diawali "• " dan satu poin per baris. Jika teks asli berupa paragraf, pecah menjadi poin-poin logis. Gabungkan poin yang redundan; jumlah poin mengikuti jumlah ide di teks asli (umumnya 2–6).
 5. Penulisan poin:
-${getCvWritingRules(lang)}`;
+${getCvWritingRules(lang)}
+6. Jika sebuah kalimat hanya menyebut tugas, ubah menjadi kontribusi dengan menonjolkan tujuan, ruang lingkup, atau hasil yang SUDAH tersirat di teks — tanpa mengarang angka.
+
+CONTOH (hanya gaya, jangan salin isinya):
+Teks asli: ${isEn ? '"in charge of making weekly sales reports in excel and sending them to the manager. also handle customer complaints"' : '"bertugas bikin laporan penjualan mingguan pakai excel dan kirim ke manager. juga handle komplain customer"'}
+Hasil:
+${isEn ? "• Compiled weekly sales reports in Microsoft Excel to support management decision-making\n• Resolved customer complaints and escalated recurring issues to the relevant teams" : "• Menyusun laporan penjualan mingguan di Microsoft Excel sebagai dasar pengambilan keputusan manajemen\n• Menangani keluhan pelanggan dan meneruskan masalah berulang ke tim terkait untuk ditindaklanjuti"}
+
+SEBELUM MENJAWAB, PERIKSA DIAM-DIAM (jangan tulis proses ini):
+- Setiap fakta, angka, dan tools di teks asli masih ada.
+- Tidak ada fakta, angka, atau placeholder baru.
+- Setiap poin diawali kata kerja aktif yang berbeda dan tidak ada poin yang mengulang isi poin lain.`;
 
     if (wantVariants) {
       // ── Multi-variant mode ──────────────────────────────────────────────
@@ -156,7 +167,7 @@ OUTPUT: JSON object saja. Baris baru di dalam string ditulis sebagai \\n.
       try {
         const raw = await aiComplete(
           [{ role: "user", content: prompt }],
-          { temperature: 0.7, maxTokens: 1500, jsonMode: true },
+          { temperature: 0.7, maxTokens: 2000, jsonMode: true },
           lang,
         );
         try {

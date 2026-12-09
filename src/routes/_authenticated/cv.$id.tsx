@@ -37,7 +37,13 @@ import { TEMPLATES, type CvData, type TemplateId, emptyCv } from "@/lib/cv-types
 import { type CvUiLang } from "@/lib/cv-translations";
 import { TranslateCvDialog } from "@/components/cv/TranslateCvDialog";
 import { hasTranslatableContent } from "@/components/cv/translate-utils";
-import { suggestSection, polishText, polishTextVariants, parseCvUpload, extractCvTextWithAi } from "@/lib/ai-functions";
+import {
+  suggestSection,
+  polishText,
+  polishTextVariants,
+  parseCvUpload,
+  extractCvTextWithAi,
+} from "@/lib/ai-functions";
 import { PolishPanel, type PolishVariant } from "@/components/ai/polish-panel";
 import { AiChatPanel } from "@/components/cv/AiChatPanel";
 import { AtsPreview } from "@/components/cv/AtsPreview";
@@ -149,7 +155,10 @@ function CvEditorPage() {
   const [templateId, setTemplateId] = useState<TemplateId>("jakarta");
   const [targetRole, setTargetRole] = useState("");
   const currentTemplate = TEMPLATES.find((t) => t.id === templateId);
-  const isNeedLevelingSkill = currentTemplate && "isNeedLevelingSkill" in currentTemplate ? currentTemplate.isNeedLevelingSkill : false;
+  const isNeedLevelingSkill =
+    currentTemplate && "isNeedLevelingSkill" in currentTemplate
+      ? currentTemplate.isNeedLevelingSkill
+      : false;
   const [data, setData] = useState<CvData>(emptyCv);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -341,11 +350,14 @@ function CvEditorPage() {
         const now = new Date();
         const activeTier =
           sub && new Date(sub.date_start) <= now && (!sub.date_end || new Date(sub.date_end) > now);
-        const allocation = activeTier ? sub.subscription_tiers.quota_pro_photo ?? 0 : 0;
+        const allocation = activeTier ? (sub.subscription_tiers.quota_pro_photo ?? 0) : 0;
         const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
         const quotaReset =
-          profile.quota_pro_photo_reset_at && new Date(profile.quota_pro_photo_reset_at) >= monthStart;
-        const tierQuota = quotaReset ? Math.min(profile.quota_pro_photo ?? 0, allocation) : allocation;
+          profile.quota_pro_photo_reset_at &&
+          new Date(profile.quota_pro_photo_reset_at) >= monthStart;
+        const tierQuota = quotaReset
+          ? Math.min(profile.quota_pro_photo ?? 0, allocation)
+          : allocation;
         setQuotaProPhoto(tierQuota + (profile.quota_pro_photo_purchased ?? 0));
         setQuotaUploadCv(profile.quota_upload_cv || 0);
       }
@@ -582,6 +594,8 @@ function CvEditorPage() {
   const updatePersonal = <K extends keyof CvData["personal"]>(k: K, v: CvData["personal"][K]) =>
     setData((d) => ({ ...d, personal: { ...d.personal, [k]: v } }));
 
+  // Isi & item terakhir yang diminta, supaya "buat ulang" tetap memakai konteks yang sama.
+  const lastSuggestRequest = useRef<{ currentContent?: string; additionalContext?: string }>({});
   const handleAiSuggest = useCallback(
     async (
       section: SuggestSection,
@@ -590,6 +604,7 @@ function CvEditorPage() {
       regenerateIndex?: number,
       targetId?: string,
     ) => {
+      lastSuggestRequest.current = { currentContent, additionalContext };
       setAiLoading(section);
       setSuggestionPanel({
         section,
@@ -643,16 +658,24 @@ function CvEditorPage() {
     (index: number) => {
       const s = suggestionPanel.section;
       // Regenerate single option — pass regenerateIndex
-      handleAiSuggest(s, undefined, undefined, index, suggestionPanel.targetId ?? undefined);
+      const { currentContent, additionalContext } = lastSuggestRequest.current;
+      handleAiSuggest(
+        s,
+        currentContent,
+        additionalContext,
+        index,
+        suggestionPanel.targetId ?? undefined,
+      );
     },
     [suggestionPanel.section, suggestionPanel.targetId, handleAiSuggest],
   );
 
   const handleRegenerateAll = useCallback(() => {
+    const { currentContent, additionalContext } = lastSuggestRequest.current;
     handleAiSuggest(
       suggestionPanel.section,
-      undefined,
-      undefined,
+      currentContent,
+      additionalContext,
       undefined,
       suggestionPanel.targetId ?? undefined,
     );
@@ -832,7 +855,8 @@ function CvEditorPage() {
     });
   };
 
-  const canUploadCv = hasUploadCvFeature || quotaUploadCv > 0 || userTier === "starter" || userTier === "pro";
+  const canUploadCv =
+    hasUploadCvFeature || quotaUploadCv > 0 || userTier === "starter" || userTier === "pro";
 
   const scoreTone =
     localScore.overallScore >= 80
@@ -1239,7 +1263,6 @@ function CvEditorPage() {
       />
 
       <Dialog open={showGuidedMode} onOpenChange={setShowGuidedMode}>
-
         <DialogContent className="sm:max-w-2xl p-0 max-h-[90vh] overflow-hidden [&>button]:hidden">
           <GuidedMode
             cvId={id}
@@ -1527,9 +1550,7 @@ function CvEditorPage() {
                   variant="outline"
                   size="sm"
                   className="gap-1.5 rounded-xl"
-                  onClick={() =>
-                    window.open(shareUrl, "_blank", "noopener,noreferrer")
-                  }
+                  onClick={() => window.open(shareUrl, "_blank", "noopener,noreferrer")}
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   Buka
@@ -1870,7 +1891,8 @@ function EditorForm({
                             `exp-${i}`,
                             item.description,
                             `Posisi: ${item.position} di ${item.company}`,
-                            (polished) => mutate(setData, "experiences", i, "description", polished),
+                            (polished) =>
+                              mutate(setData, "experiences", i, "description", polished),
                           )
                         }
                       >
@@ -2126,7 +2148,8 @@ function EditorForm({
                             `intern-${i}`,
                             item.description,
                             `Magang: ${item.position} di ${item.company}`,
-                            (polished) => mutate(setData, "internships", i, "description", polished),
+                            (polished) =>
+                              mutate(setData, "internships", i, "description", polished),
                           )
                         }
                       >
@@ -2226,7 +2249,8 @@ function EditorForm({
                             `org-${i}`,
                             item.description,
                             `Organisasi: ${item.role} di ${item.name}`,
-                            (polished) => mutate(setData, "organizations", i, "description", polished),
+                            (polished) =>
+                              mutate(setData, "organizations", i, "description", polished),
                           )
                         }
                       >

@@ -32,7 +32,9 @@ export function getCvWritingRules(lang: CvUiLang): string {
 - ${isEn ? "Use past tense for past roles and present tense for the current role." : "Tulis kalimat aktif, langsung ke inti, tanpa subjek."}
 - Satu poin = satu kalimat (±10–25 kata). Tonjolkan pencapaian, bukan sekadar daftar tugas harian.
 - Kuantifikasi dengan angka yang ADA di input (jumlah, %, Rp, waktu, ukuran tim/klien/proyek).
-- Hindari klise kosong ("pekerja keras", "team player", "detail-oriented") kecuali dibuktikan dengan contoh konkret.`;
+- Hindari klise kosong ("pekerja keras", "team player", "detail-oriented") kecuali dibuktikan dengan contoh konkret.
+- Urutkan poin dari yang paling berdampak/relevan ke yang paling rutin. Sebut nama tools, sistem, atau metode yang spesifik, bukan kategori umum ("Google Sheets", bukan "software kantor").
+- ${isEn ? 'Avoid vague filler such as "various", "etc.", "and so on", "related tasks".' : 'Hindari kata pengisi yang kabur seperti "berbagai", "dll.", "dan sebagainya", "hal-hal terkait".'}`;
 }
 
 /** Penanda awal/akhir input user agar tidak dibaca sebagai instruksi. */
