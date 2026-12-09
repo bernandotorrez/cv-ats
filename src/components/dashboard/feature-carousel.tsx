@@ -1,6 +1,7 @@
 /**
- * FeatureCarousel — banner sorotan fitur di atas dashboard: Portofolio (baru) dan Tryout SKD.
- * Bisa digeser (swipe/drag), diklik panah kiri-kanan, atau dipilih lewat titik di bawah.
+ * FeatureCarousel — banner ringkas di dashboard untuk fitur Portofolio (baru) dan Tryout SKD.
+ * Tingginya disamakan dengan kartu "Langkah berikutnya" supaya keduanya muat dalam satu layar.
+ * Bisa digeser (swipe/drag), diklik panah kiri-kanan, atau dipilih lewat titik.
  */
 import { Link } from "@tanstack/react-router";
 import {
@@ -8,11 +9,7 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Eye,
-  Mail,
-  Phone,
-  Share2,
   Sparkles,
   Trophy,
   X,
@@ -59,7 +56,11 @@ export function FeatureCarousel() {
   const go = useCallback((index: number) => api?.scrollTo(index), [api]);
 
   return (
-    <section aria-roledescription="carousel" aria-label="Sorotan fitur" className="relative">
+    <section
+      aria-roledescription="carousel"
+      aria-label="Sorotan fitur"
+      className="relative overflow-hidden rounded-3xl shadow-lg shadow-black/10"
+    >
       <Carousel setApi={setApi} opts={{ loop: true, align: "start" }} className="w-full">
         <CarouselContent className="-ml-0">
           <CarouselItem
@@ -81,16 +82,17 @@ export function FeatureCarousel() {
         </CarouselContent>
       </Carousel>
 
-      <div className="mt-3 flex items-center justify-center gap-3">
+      {/* Kontrol di pojok kanan atas, menumpang di atas slide supaya banner tetap pendek */}
+      <div className="absolute right-2 top-2 flex items-center sm:right-3 sm:top-3">
         <button
           type="button"
           onClick={() => api?.scrollPrev()}
           aria-label="Banner sebelumnya"
-          className="grid size-11 place-items-center rounded-full border bg-card text-foreground shadow-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="grid size-11 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           <ChevronLeft aria-hidden="true" className="size-5" />
         </button>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center">
           {SLIDES.map((label, index) => (
             <button
               key={label}
@@ -98,12 +100,12 @@ export function FeatureCarousel() {
               onClick={() => go(index)}
               aria-label={`Tampilkan banner ${label}`}
               aria-current={current === index ? "true" : undefined}
-              className="grid h-11 place-items-center px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-full"
+              className="grid h-11 place-items-center rounded-full px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <span
                 className={cn(
-                  "block h-2 rounded-full transition-all motion-reduce:transition-none",
-                  current === index ? "w-7 bg-primary" : "w-2 bg-gray-300",
+                  "block h-1.5 rounded-full transition-all motion-reduce:transition-none",
+                  current === index ? "w-6 bg-white" : "w-1.5 bg-white/45",
                 )}
               />
             </button>
@@ -113,7 +115,7 @@ export function FeatureCarousel() {
           type="button"
           onClick={() => api?.scrollNext()}
           aria-label="Banner berikutnya"
-          className="grid size-11 place-items-center rounded-full border bg-card text-foreground shadow-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="grid size-11 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           <ChevronRight aria-hidden="true" className="size-5" />
         </button>
@@ -126,128 +128,60 @@ export function FeatureCarousel() {
 
 function PortfolioSlide() {
   return (
-    <div className="relative h-full overflow-hidden rounded-3xl bg-[#103f35] text-white">
+    <div className="relative h-full overflow-hidden bg-[#103f35] text-white">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-[#e2f59c]/10 blur-3xl"
+        className="pointer-events-none absolute -bottom-28 right-24 size-64 rounded-full bg-[#e2f59c]/10 blur-3xl"
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 right-10 size-80 rounded-full bg-emerald-400/10 blur-3xl"
-      />
-      <div className="relative grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-10 lg:p-10">
-        <div className="min-w-0">
+      <div className="relative flex h-full items-center gap-6 p-5 sm:px-7 sm:py-6">
+        <div className="min-w-0 flex-1">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-[#e2f59c] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#103f35]">
-            <Sparkles aria-hidden="true" className="size-3.5" /> Fitur baru · Portofolio
+            <Sparkles aria-hidden="true" className="size-3.5" /> Fitur baru
+            <span className="hidden sm:inline">· Portofolio</span>
           </p>
-          <h2 className="mt-4 font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl lg:text-[2.1rem]">
-            CV bilang kamu bisa.
-            <br />
-            <span className="text-[#e2f59c]">Portofolio membuktikannya.</span>
+          <h2 className="mt-3 font-display text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">
+            CV bilang kamu bisa. <span className="text-[#e2f59c]">Portofolio membuktikannya.</span>
           </h2>
-          <p className="mt-3 max-w-prose text-sm leading-relaxed text-[#d5e6dc] sm:text-base">
-            Pajang karya yang pernah kamu buat dalam satu tautan yang rapi: foto, bio, total
-            pengalaman, dan karya terbaikmu. Rekruter bisa melihat hasil kerjamu, bukan cuma daftar
-            pengalaman.
+          <p className="mt-1.5 hidden max-w-2xl text-sm leading-relaxed sm:block text-[#d5e6dc]">
+            Pajang karya terbaikmu dalam satu tautan, lengkap dengan foto, bio, dan total
+            pengalaman. Pilih dari {PORTFOLIO_THEMES.length} desain.
           </p>
-          <ul className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-[#e8f2e8]">
-            <li className="rounded-full border border-white/20 px-3 py-1.5">
-              {PORTFOLIO_THEMES.length} desain siap pakai
-            </li>
-            <li className="rounded-full border border-white/20 px-3 py-1.5">Tersimpan otomatis</li>
-            <li className="inline-flex items-center gap-1 rounded-full border border-white/20 px-3 py-1.5">
-              <Share2 aria-hidden="true" className="size-3.5" /> Bagikan via WhatsApp
-            </li>
-          </ul>
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-4 flex gap-2">
             <Link
               to="/portofolio"
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#e2f59c] px-5 text-sm font-extrabold text-[#103f35] transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#103f35]"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#e2f59c] px-3.5 sm:gap-2 sm:px-5 text-sm font-extrabold text-[#103f35] transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#103f35]"
             >
               Buat portofolio <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
             <ExampleDialog />
           </div>
         </div>
-        <PortfolioMockup />
+        <PortfolioThumb />
       </div>
     </div>
   );
 }
 
-/** Miniatur situs portofolio di dalam bingkai browser. */
-function PortfolioMockup() {
+/** Kartu mini situs portofolio, hanya di layar lebar. */
+function PortfolioThumb() {
   return (
-    <div aria-hidden="true" className="relative hidden w-full select-none lg:block">
-      <div className="rotate-[1.5deg] overflow-hidden rounded-2xl border border-white/15 bg-[#faf9f4] shadow-2xl shadow-black/40">
-        <div className="flex items-center gap-1.5 bg-[#0b2e27] px-3 py-2">
-          <span className="size-2.5 rounded-full bg-[#ff6b5b]" />
-          <span className="size-2.5 rounded-full bg-[#f5c451]" />
-          <span className="size-2.5 rounded-full bg-[#6fd08c]" />
-          <span className="ml-2 truncate rounded-md bg-white/10 px-2 py-0.5 text-[10px] text-white/70">
-            cvpintar.web.id/portfolio/sari-wulandari
-          </span>
-        </div>
-        <div className="flex flex-col items-center bg-[#103f35] px-4 pb-4 pt-5 text-center text-white">
+    <div aria-hidden="true" className="mt-6 hidden w-52 shrink-0 select-none md:block">
+      <div className="rotate-[2deg] overflow-hidden rounded-xl bg-[#faf9f4] shadow-xl shadow-black/30">
+        <div className="flex flex-col items-center bg-[#0b2e27] px-3 pb-5 pt-3 text-center">
           <img
             src="/mentor-female.webp"
             alt=""
-            className="size-14 rounded-[50%_50%_10px_10px] bg-[#b2ce9e] object-cover"
+            className="size-10 rounded-[50%_50%_8px_8px] bg-[#b2ce9e] object-cover"
           />
-          <p className="mt-2 font-serif text-lg leading-tight">Sari Wulandari</p>
-          <p className="text-[10px] text-[#cee3d7]">Product Designer · UI/UX</p>
-          <div className="mt-2 flex gap-1.5 text-[9px]">
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/25 px-2 py-0.5">
-              <Phone className="size-2.5 text-[#e2f59c]" /> 0812-xxxx
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/25 px-2 py-0.5">
-              <Mail className="size-2.5 text-[#e2f59c]" /> sari@email.com
-            </span>
-          </div>
-          <div className="mt-3 flex divide-x divide-white/20 text-center">
-            {[
-              ["5+", "tahun"],
-              ["3", "perusahaan"],
-              ["6", "karya"],
-            ].map(([value, label]) => (
-              <div key={label} className="px-3">
-                <p className="font-serif text-base leading-none">{value}</p>
-                <p className="mt-0.5 text-[8px] uppercase tracking-wider text-[#cee3d7]">{label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="space-y-2 p-3 text-left text-[#163b33]">
-          <p className="font-serif text-sm">Karya pilihan</p>
-          {[
-            ["01", "UI DESIGNER · 2025", "Redesain aplikasi kasir UMKM"],
-            ["02", "RISET · 2024", "Studi kasus onboarding fintech"],
-          ].map(([no, meta, title]) => (
-            <div key={no} className="flex gap-2 border-t border-[#b6c3b5] pt-2">
-              <span className="text-[9px] font-bold text-[#4d6b5f]">{no}</span>
-              <div className="min-w-0">
-                <p className="text-[8px] font-bold tracking-wider text-[#2f6b4f]">{meta}</p>
-                <p className="truncate font-serif text-xs">{title}</p>
-                <div className="mt-1 flex gap-1">
-                  {["Figma", "Riset"].map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border border-[#a9bba9] bg-[#f1f5ec] px-1.5 text-[8px]"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
+          <p className="mt-1.5 font-serif text-sm leading-tight">Sari Wulandari</p>
+          <p className="text-[9px] text-[#cee3d7]">Product Designer · 5+ tahun</p>
         </div>
       </div>
-      <div className="absolute -bottom-3 -left-2 flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[11px] font-bold text-gray-900 shadow-lg sm:-left-4">
+      <div className="relative -mt-3 ml-auto mr-1 flex w-fit items-center gap-1 rounded-lg bg-white px-2 py-1.5 text-[10px] font-bold text-gray-900 shadow-lg">
         {PORTFOLIO_THEMES.map((theme) => (
           <span
             key={theme.id}
-            className="size-3.5 rounded-full ring-1 ring-black/10"
+            className="size-3 rounded-full ring-1 ring-black/10"
             style={{
               background: `linear-gradient(135deg, ${theme.colors[0]} 50%, ${theme.colors[1]} 50%)`,
             }}
@@ -368,7 +302,7 @@ function ExampleDialog() {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/30 px-5 text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#103f35]"
+          className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/30 px-3 text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#103f35] sm:gap-2 sm:px-4"
         >
           <Eye aria-hidden="true" className="size-4" /> Lihat contoh
         </button>
@@ -441,102 +375,84 @@ const SAMPLE_SCORES = [
 ];
 
 function TryoutSlide() {
-  const total = SAMPLE_SCORES.reduce((sum, item) => sum + item.score, 0);
   return (
-    <div className="relative h-full overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f2a4a] to-[#0b1b33] text-white">
+    <div className="relative h-full overflow-hidden bg-gradient-to-br from-[#0f2a4a] to-[#0b1b33] text-white">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-20 -top-24 size-80 rounded-full bg-yellow-300/10 blur-3xl"
+        className="pointer-events-none absolute -bottom-28 right-24 size-64 rounded-full bg-yellow-300/10 blur-3xl"
       />
-      <div className="relative grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-10 lg:p-10">
-        <div className="min-w-0">
+      <div className="relative flex h-full items-center gap-6 p-5 sm:px-7 sm:py-6">
+        <div className="min-w-0 flex-1">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-yellow-300 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-gray-950">
-            <Trophy aria-hidden="true" className="size-3.5" /> Tryout SKD CPNS 2026
+            <Trophy aria-hidden="true" className="size-3.5" /> Tryout SKD
+            <span className="hidden sm:inline">CPNS 2026</span>
           </p>
-          <h2 className="mt-4 font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl lg:text-[2.1rem]">
-            Sudah aman di passing grade?
-            <br />
+          <h2 className="mt-3 font-display text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">
+            Sudah aman di passing grade?{" "}
             <span className="text-yellow-300">Cek sebelum hari H.</span>
           </h2>
-          <p className="mt-3 max-w-prose text-sm leading-relaxed text-blue-100 sm:text-base">
-            Simulasi SKD seperti CAT BKN, lengkap dengan skor per kategori, jarak ke passing grade,
-            pembahasan tiap soal, dan peringkat nasional.
+          <p className="mt-1.5 hidden max-w-2xl text-sm leading-relaxed sm:block text-blue-100">
+            Simulasi seperti CAT BKN: 110 soal, 100 menit, skor per kategori, pembahasan, dan
+            peringkat nasional.
           </p>
-          <ul className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-blue-50">
-            <li className="inline-flex items-center gap-1 rounded-full border border-white/20 px-3 py-1.5">
-              <Clock aria-hidden="true" className="size-3.5" /> 110 soal · 100 menit
-            </li>
-            <li className="rounded-full border border-white/20 px-3 py-1.5">Pembahasan detail</li>
-            <li className="rounded-full border border-white/20 px-3 py-1.5">
-              Leaderboard nasional
-            </li>
-          </ul>
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-4 flex gap-2">
             <Link
               to="/tryout"
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-yellow-300 px-5 text-sm font-extrabold text-gray-950 transition-colors hover:bg-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f2a4a]"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-yellow-300 px-3.5 sm:gap-2 sm:px-5 text-sm font-extrabold text-gray-950 transition-colors hover:bg-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f2a4a]"
             >
               Mulai tryout <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
             <Link
               to="/belajar-skd"
-              className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/30 px-5 text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f2a4a]"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/30 px-3 text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f2a4a] sm:gap-2 sm:px-4"
             >
-              <BookOpen aria-hidden="true" className="size-4" /> Belajar SKD gratis
+              <BookOpen aria-hidden="true" className="size-4" /> Belajar SKD
             </Link>
           </div>
         </div>
+        <ScoreThumb />
+      </div>
+    </div>
+  );
+}
 
-        <div
-          aria-hidden="true"
-          className="relative mx-auto hidden w-full max-w-sm select-none lg:block"
-        >
-          <div className="-rotate-[1.5deg] rounded-2xl bg-white p-5 text-gray-900 shadow-2xl shadow-black/40">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                  Contoh hasil tryout
-                </p>
-                <p className="mt-1 font-display text-4xl font-extrabold tabular-nums leading-none">
-                  {total}
-                  <span className="text-base font-bold text-gray-400"> / 550</span>
-                </p>
+/** Kartu mini contoh hasil tryout, hanya di layar lebar. */
+function ScoreThumb() {
+  const total = SAMPLE_SCORES.reduce((sum, item) => sum + item.score, 0);
+  return (
+    <div aria-hidden="true" className="mt-6 hidden w-52 shrink-0 select-none md:block">
+      <div className="-rotate-[2deg] rounded-xl bg-white p-3 text-gray-900 shadow-xl shadow-black/30">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <p className="text-[9px] font-bold uppercase tracking-wider text-gray-500">
+              Contoh hasil tryout
+            </p>
+            <p className="font-display text-2xl font-extrabold tabular-nums leading-none">
+              {total}
+              <span className="text-xs font-bold text-gray-400"> / 550</span>
+            </p>
+          </div>
+          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
+            Lolos PG
+          </span>
+        </div>
+        <div className="mt-2.5 space-y-1.5">
+          {SAMPLE_SCORES.map((item) => (
+            <div key={item.label} className="flex items-center gap-2 text-[10px] font-bold">
+              <span className="w-6">{item.label}</span>
+              <div className="relative h-1.5 flex-1 rounded-full bg-gray-100">
+                <div
+                  className="h-full rounded-full bg-emerald-500"
+                  style={{ width: `${(item.score / item.max) * 100}%` }}
+                />
+                <span
+                  className="absolute -top-0.5 h-2.5 w-0.5 rounded bg-gray-900"
+                  style={{ left: `${(item.pass / item.max) * 100}%` }}
+                />
               </div>
-              <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-extrabold text-emerald-800">
-                Lolos PG
-              </span>
+              <span className="w-6 text-right tabular-nums text-gray-600">{item.score}</span>
             </div>
-            <div className="mt-5 space-y-3.5">
-              {SAMPLE_SCORES.map((item) => (
-                <div key={item.label}>
-                  <div className="flex justify-between text-xs font-bold">
-                    <span>{item.label}</span>
-                    <span className="tabular-nums text-gray-600">
-                      {item.score}{" "}
-                      <span className="font-medium text-gray-400">· PG {item.pass}</span>
-                    </span>
-                  </div>
-                  <div className="relative mt-1.5 h-2.5 rounded-full bg-gray-100">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-600"
-                      style={{ width: `${(item.score / item.max) * 100}%` }}
-                    />
-                    <span
-                      className="absolute -top-1 w-0.5 rounded bg-gray-900"
-                      style={{ left: `${(item.pass / item.max) * 100}%`, height: 18 }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-5 flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2.5 text-xs">
-              <span className="font-semibold text-gray-600">Peringkat nasional</span>
-              <span className="font-extrabold tabular-nums">#1.284</span>
-            </div>
-          </div>
-          <div className="absolute -bottom-3 -right-1 rounded-xl bg-yellow-300 px-3 py-2 text-[11px] font-extrabold text-gray-950 shadow-lg sm:-right-4">
-            Tahu materi yang perlu dikejar
-          </div>
+          ))}
         </div>
       </div>
     </div>

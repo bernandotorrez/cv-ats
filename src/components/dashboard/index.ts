@@ -17,3 +17,4 @@ export { MentoringCta } from "./mentoring-cta";
 export { OnboardingWizard } from "./onboarding-wizard";
 export { LowScoreOnboarding } from "./low-score-onboarding";
 export { FeatureCarousel } from "./feature-carousel";
+export { DashboardSectionChips, DashboardSectionRail, type DashboardSection } from "./section-nav";

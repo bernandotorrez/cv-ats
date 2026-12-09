@@ -35,6 +35,9 @@ import {
   OnboardingWizard,
   LowScoreOnboarding,
   FeatureCarousel,
+  DashboardSectionChips,
+  DashboardSectionRail,
+  type DashboardSection,
 } from "@/components/dashboard";
 import {
   FileText,
@@ -63,7 +66,26 @@ import {
   Receipt,
   BookOpen,
   Plus,
+  ListChecks,
+  CreditCard,
+  Lightbulb,
+  Users,
 } from "lucide-react";
+
+/** Bagian yang bisa dituju lewat navigasi dashboard, urut sesuai tampilan di layar. */
+const DASHBOARD_SECTIONS: DashboardSection[] = [
+  { id: "langkah", label: "Langkah", icon: ListChecks },
+  { id: "ringkasan", label: "Ringkasan", icon: BarChart3 },
+  { id: "cv", label: "CV saya", icon: FileText },
+  { id: "tryout", label: "Tryout", icon: Trophy },
+  { id: "paket", label: "Paket", icon: CreditCard },
+  { id: "tools-ai", label: "Tools AI", icon: Sparkles },
+  { id: "rekomendasi", label: "Rekomendasi", icon: Lightbulb },
+  { id: "mentoring", label: "Mentoring", icon: Users },
+];
+
+/** Jarak berhenti saat melompat ke bagian: header 64px + bar chip (HP/tablet) atau header saja (xl). */
+const SECTION_SCROLL = "scroll-mt-[8.5rem] xl:scroll-mt-24";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () =>
@@ -849,248 +871,262 @@ function DashboardPage() {
   ];
 
   return (
-    <div className="container-page w-full max-w-full space-y-6 overflow-x-hidden py-6 md:space-y-8 md:py-10">
-      {/* Header */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-primary">Dashboard</p>
-          <h1 className="mt-1 truncate font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Halo, {displayName} 👋
-          </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">
-            Paket <span className="font-semibold text-foreground">{tierName}</span>
-            {formattedEndDate ? ` · berlaku hingga ${formattedEndDate}` : ""}. Yuk lanjutkan
-            persiapan kariermu.
-          </p>
-        </div>
-        <div className="flex shrink-0 gap-2">
-          <Button asChild variant="outline" className="h-11 flex-1 rounded-xl sm:flex-none">
-            <Link to="/panduan-cv-ats">
-              <BookOpen aria-hidden="true" className="mr-1.5 h-4 w-4" />
-              Panduan
-            </Link>
-          </Button>
-          <Button
-            onClick={openCreateCv}
-            className="h-11 flex-1 rounded-xl px-5 font-bold sm:flex-none"
-          >
-            <Plus aria-hidden="true" className="mr-1.5 h-4 w-4" />
-            Buat CV Baru
-          </Button>
-        </div>
-      </header>
-
-      {/* Sorotan fitur: Portofolio (baru) & Tryout SKD */}
-      <FeatureCarousel />
-
-      {/* Langkah berikutnya */}
-      <NextStepCard
-        steps={careerSteps}
-        onStep={handleStep}
-        onAllDone={() => handleFeatureClick("score")}
-      />
-
-      {/* Statistik ringkas */}
-      <section aria-label="Ringkasan" className="grid grid-cols-3 gap-2 sm:gap-4">
-        {stats.map((stat) => (
-          <div key={stat.label} className="rounded-2xl border bg-card p-3 shadow-sm sm:p-5">
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <stat.icon aria-hidden="true" className="hidden h-4 w-4 sm:block" />
-              <span className="text-[11px] font-medium leading-tight sm:text-sm">
-                <span className="sm:hidden">{stat.shortLabel}</span>
-                <span className="hidden sm:inline">{stat.label}</span>
-              </span>
-            </div>
-            <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums leading-none sm:mt-2 sm:text-3xl">
-              {stat.value}
+    <div className="container-page w-full max-w-full overflow-x-clip py-6 md:py-10 xl:grid xl:grid-cols-[minmax(0,1fr)_10.5rem] xl:gap-10">
+      <div className="min-w-0 space-y-6 md:space-y-8">
+        {/* Header */}
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-primary">Dashboard</p>
+            <h1 className="mt-1 truncate font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+              Halo, {displayName} 👋
+            </h1>
+            <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">
+              Paket <span className="font-semibold text-foreground">{tierName}</span>
+              {formattedEndDate ? ` · berlaku hingga ${formattedEndDate}` : ""}. Yuk lanjutkan
+              persiapan kariermu.
             </p>
-            <p
-              className={cn(
-                "mt-1 truncate text-[11px] sm:text-xs",
-                stat.note === "Kuota penuh"
-                  ? "font-semibold text-red-600"
-                  : "text-muted-foreground",
-              )}
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <Button asChild variant="outline" className="h-11 flex-1 rounded-xl sm:flex-none">
+              <Link to="/panduan-cv-ats">
+                <BookOpen aria-hidden="true" className="mr-1.5 h-4 w-4" />
+                Panduan
+              </Link>
+            </Button>
+            <Button
+              onClick={openCreateCv}
+              className="h-11 flex-1 rounded-xl px-5 font-bold sm:flex-none"
             >
-              {stat.note}
-            </p>
+              <Plus aria-hidden="true" className="mr-1.5 h-4 w-4" />
+              Buat CV Baru
+            </Button>
           </div>
-        ))}
-      </section>
+        </header>
 
-      {/* Konten utama: di mobile urutannya diatur lewat order-*, di desktop 2 kolom */}
-      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
-        <div className="contents lg:block lg:space-y-8">
-          <div className="order-1 min-w-0">
-            <RecentCvs cvs={cvs} loading={loading} onCreateCv={openCreateCv} />
-          </div>
-          <div className="order-4 min-w-0">
-            <PowerFeatures
-              features={powerFeatures}
-              onFeatureClick={handleFeatureClick}
-              onUpgrade={() => navigate({ to: "/harga" as never })}
-            />
-          </div>
+        {/* Navigasi antar-bagian untuk HP & tablet (desktop lebar memakai rail di kanan) */}
+        <DashboardSectionChips sections={DASHBOARD_SECTIONS} ready={!loading} />
+
+        {/* Sorotan fitur ringkas: Portofolio (baru) & Tryout SKD */}
+        <FeatureCarousel />
+
+        {/* Langkah berikutnya */}
+        <div id="langkah" className={SECTION_SCROLL}>
+          <NextStepCard
+            steps={careerSteps}
+            onStep={handleStep}
+            onAllDone={() => handleFeatureClick("score")}
+          />
         </div>
 
-        <aside className="contents lg:block lg:space-y-5" aria-label="Info akun dan rekomendasi">
-          {/* Tryout CPNS disorot di paling atas panel kanan (sebelum Paket kamu). */}
-          <div className="order-2 min-w-0">
-            <TryoutPromo highlight />
-          </div>
-          <div className="order-3 min-w-0">
-            <PlanCard
-              tier={tier}
-              tierName={tierName}
-              activeUntil={formattedEndDate}
-              quotas={usageBars}
-            />
-          </div>
-          <div className="order-5 min-w-0">
-            <AiRecommendations
-              recommendations={recommendations}
-              onAction={(action) => {
-                if (action === "upgrade") navigate({ to: "/harga" as never });
-                else if (action === "create-cv") openCreateCv();
-                else handleFeatureClick(action);
-              }}
-            />
-          </div>
-          <div className="order-6 min-w-0">
-            <MentoringCta />
-          </div>
-        </aside>
-      </div>
+        {/* Statistik ringkas */}
+        <section
+          id="ringkasan"
+          aria-label="Ringkasan"
+          className={cn("grid grid-cols-3 gap-2 sm:gap-4", SECTION_SCROLL)}
+        >
+          {stats.map((stat) => (
+            <div key={stat.label} className="rounded-2xl border bg-card p-3 shadow-sm sm:p-5">
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <stat.icon aria-hidden="true" className="hidden h-4 w-4 sm:block" />
+                <span className="text-[11px] font-medium leading-tight sm:text-sm">
+                  <span className="sm:hidden">{stat.shortLabel}</span>
+                  <span className="hidden sm:inline">{stat.label}</span>
+                </span>
+              </div>
+              <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums leading-none sm:mt-2 sm:text-3xl">
+                {stat.value}
+              </p>
+              <p
+                className={cn(
+                  "mt-1 truncate text-[11px] sm:text-xs",
+                  stat.note === "Kuota penuh"
+                    ? "font-semibold text-red-600"
+                    : "text-muted-foreground",
+                )}
+              >
+                {stat.note}
+              </p>
+            </div>
+          ))}
+        </section>
 
-      {/* ═══════════════════════════════════════════════
+        {/* Konten utama: di mobile urutannya diatur lewat order-*, di desktop 2 kolom */}
+        <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
+          <div className="contents lg:block lg:space-y-8">
+            <div id="cv" className={cn("order-1 min-w-0", SECTION_SCROLL)}>
+              <RecentCvs cvs={cvs} loading={loading} onCreateCv={openCreateCv} />
+            </div>
+            <div id="tools-ai" className={cn("order-4 min-w-0", SECTION_SCROLL)}>
+              <PowerFeatures
+                features={powerFeatures}
+                onFeatureClick={handleFeatureClick}
+                onUpgrade={() => navigate({ to: "/harga" as never })}
+              />
+            </div>
+          </div>
+
+          <aside className="contents lg:block lg:space-y-5" aria-label="Info akun dan rekomendasi">
+            {/* Tryout CPNS disorot di paling atas panel kanan (sebelum Paket kamu). */}
+            <div id="tryout" className={cn("order-2 min-w-0", SECTION_SCROLL)}>
+              <TryoutPromo highlight />
+            </div>
+            <div id="paket" className={cn("order-3 min-w-0", SECTION_SCROLL)}>
+              <PlanCard
+                tier={tier}
+                tierName={tierName}
+                activeUntil={formattedEndDate}
+                quotas={usageBars}
+              />
+            </div>
+            <div id="rekomendasi" className={cn("order-5 min-w-0", SECTION_SCROLL)}>
+              <AiRecommendations
+                recommendations={recommendations}
+                onAction={(action) => {
+                  if (action === "upgrade") navigate({ to: "/harga" as never });
+                  else if (action === "create-cv") openCreateCv();
+                  else handleFeatureClick(action);
+                }}
+              />
+            </div>
+            <div id="mentoring" className={cn("order-6 min-w-0", SECTION_SCROLL)}>
+              <MentoringCta />
+            </div>
+          </aside>
+        </div>
+
+        {/* ═══════════════════════════════════════════════
           Modals / Dialogs
           ═══════════════════════════════════════════════ */}
 
-      {/* CV Picker Modal */}
-      <CvPickerDialog
-        open={showCvPicker !== null}
-        onOpenChange={() => setShowCvPicker(null)}
-        cvs={cvs}
-        action={showCvPicker?.action ?? null}
-        onSelect={handleCvSelect}
-      />
-
-      {/* Mode Choice Dialog */}
-      <Dialog open={showModeDialog} onOpenChange={setShowModeDialog}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Pilih cara mulai</DialogTitle>
-            <DialogDescription>
-              Template:{" "}
-              <strong>
-                {TEMPLATES.find((t) => t.id === selectedTemplate)?.name ?? selectedTemplate}
-              </strong>
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-3 py-4">
-            <button
-              type="button"
-              onClick={() => handleCreate(true)}
-              disabled={creating}
-              className="flex items-start gap-4 rounded-xl border-2 border-emerald-300 bg-emerald-50 p-4 text-left hover:border-emerald-500 hover:bg-emerald-100 transition-all"
-            >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100">
-                <Sparkles className="h-5 w-5 text-emerald-600" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-sm flex items-center gap-1.5">
-                  Panduan AI
-                  <Badge className="text-[10px] bg-amber-100 text-amber-700 hover:bg-amber-100">
-                    Direkomendasikan
-                  </Badge>
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Cocok kalau kamu ingin dibantu menyusun isi CV langkah demi langkah.
-                </p>
-                {creating && <Loader2 className="h-4 w-4 animate-spin mt-2" />}
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleCreate(false)}
-              disabled={creating}
-              className="flex items-start gap-4 rounded-xl border-2 border-border p-4 text-left hover:border-emerald-300 transition-all"
-            >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted">
-                <Edit3 className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-sm">Isi sendiri atau upload CV</h3>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Cocok kalau kamu sudah punya bahan dan ingin langsung masuk editor.
-                </p>
-                {creating && <Loader2 className="h-4 w-4 animate-spin mt-2" />}
-              </div>
-            </button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Create CV Dialog */}
-      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-        <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col">
-          <DialogHeader className="shrink-0">
-            <DialogTitle>Pilih Template CV</DialogTitle>
-            <DialogDescription>
-              Pilih tampilan awal. Struktur dan isi tetap bisa kamu ubah di editor.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex-1 overflow-y-auto -mx-6 px-6 py-2">
-            <TemplateGallery
-              selected={selectedTemplate}
-              onSelect={setSelectedTemplate}
-              tier={tier}
-              allowedTemplates={allowedTemplates}
-            />
-          </div>
-          <div className="flex justify-end gap-2 mt-2 shrink-0 border-t pt-4">
-            <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
-              Batal
-            </Button>
-            <Button
-              onClick={() => {
-                setShowCreateDialog(false);
-                setShowModeDialog(true);
-              }}
-              className="gap-1.5 bg-emerald-600 hover:bg-emerald-700"
-            >
-              Pilih Template
-              <ArrowLeftRight className="h-3.5 w-3.5" style={{ transform: "rotate(90deg)" }} />
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Onboarding Wizard Modal */}
-      <OnboardingWizard
-        open={showOnboarding}
-        onOpenChange={handleOnboardingOpenChange}
-        tier={tier}
-        allowedTemplates={allowedTemplates}
-        onCreateCv={(tpl, guided) => handleCreate(guided, tpl)}
-        creating={creating}
-      />
-
-      {/* Low ATS Score Onboarding Modal */}
-      {cvs.length > 0 && (
-        <LowScoreOnboarding
-          open={showLowScoreOnboarding}
-          onOpenChange={handleLowScoreOpenChange}
-          score={cvs[0].ats_score ?? 0}
-          cvTitle={cvs[0].title}
-          cvId={cvs[0].id}
-          onStartAction={handleLowScoreAction}
-          tier={tier}
-          scoreUsageCount={scoreUsageCount}
-          maxScoreUsage={tierQuotas?.quota_ai_score ?? limits.maxAtsScores}
+        {/* CV Picker Modal */}
+        <CvPickerDialog
+          open={showCvPicker !== null}
+          onOpenChange={() => setShowCvPicker(null)}
+          cvs={cvs}
+          action={showCvPicker?.action ?? null}
+          onSelect={handleCvSelect}
         />
-      )}
+
+        {/* Mode Choice Dialog */}
+        <Dialog open={showModeDialog} onOpenChange={setShowModeDialog}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Pilih cara mulai</DialogTitle>
+              <DialogDescription>
+                Template:{" "}
+                <strong>
+                  {TEMPLATES.find((t) => t.id === selectedTemplate)?.name ?? selectedTemplate}
+                </strong>
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-3 py-4">
+              <button
+                type="button"
+                onClick={() => handleCreate(true)}
+                disabled={creating}
+                className="flex items-start gap-4 rounded-xl border-2 border-emerald-300 bg-emerald-50 p-4 text-left hover:border-emerald-500 hover:bg-emerald-100 transition-all"
+              >
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100">
+                  <Sparkles className="h-5 w-5 text-emerald-600" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-sm flex items-center gap-1.5">
+                    Panduan AI
+                    <Badge className="text-[10px] bg-amber-100 text-amber-700 hover:bg-amber-100">
+                      Direkomendasikan
+                    </Badge>
+                  </h3>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Cocok kalau kamu ingin dibantu menyusun isi CV langkah demi langkah.
+                  </p>
+                  {creating && <Loader2 className="h-4 w-4 animate-spin mt-2" />}
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleCreate(false)}
+                disabled={creating}
+                className="flex items-start gap-4 rounded-xl border-2 border-border p-4 text-left hover:border-emerald-300 transition-all"
+              >
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted">
+                  <Edit3 className="h-5 w-5 text-muted-foreground" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-sm">Isi sendiri atau upload CV</h3>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Cocok kalau kamu sudah punya bahan dan ingin langsung masuk editor.
+                  </p>
+                  {creating && <Loader2 className="h-4 w-4 animate-spin mt-2" />}
+                </div>
+              </button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Create CV Dialog */}
+        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+          <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col">
+            <DialogHeader className="shrink-0">
+              <DialogTitle>Pilih Template CV</DialogTitle>
+              <DialogDescription>
+                Pilih tampilan awal. Struktur dan isi tetap bisa kamu ubah di editor.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex-1 overflow-y-auto -mx-6 px-6 py-2">
+              <TemplateGallery
+                selected={selectedTemplate}
+                onSelect={setSelectedTemplate}
+                tier={tier}
+                allowedTemplates={allowedTemplates}
+              />
+            </div>
+            <div className="flex justify-end gap-2 mt-2 shrink-0 border-t pt-4">
+              <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
+                Batal
+              </Button>
+              <Button
+                onClick={() => {
+                  setShowCreateDialog(false);
+                  setShowModeDialog(true);
+                }}
+                className="gap-1.5 bg-emerald-600 hover:bg-emerald-700"
+              >
+                Pilih Template
+                <ArrowLeftRight className="h-3.5 w-3.5" style={{ transform: "rotate(90deg)" }} />
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Onboarding Wizard Modal */}
+        <OnboardingWizard
+          open={showOnboarding}
+          onOpenChange={handleOnboardingOpenChange}
+          tier={tier}
+          allowedTemplates={allowedTemplates}
+          onCreateCv={(tpl, guided) => handleCreate(guided, tpl)}
+          creating={creating}
+        />
+
+        {/* Low ATS Score Onboarding Modal */}
+        {cvs.length > 0 && (
+          <LowScoreOnboarding
+            open={showLowScoreOnboarding}
+            onOpenChange={handleLowScoreOpenChange}
+            score={cvs[0].ats_score ?? 0}
+            cvTitle={cvs[0].title}
+            cvId={cvs[0].id}
+            onStartAction={handleLowScoreAction}
+            tier={tier}
+            scoreUsageCount={scoreUsageCount}
+            maxScoreUsage={tierQuotas?.quota_ai_score ?? limits.maxAtsScores}
+          />
+        )}
+      </div>
+
+      {/* Navigasi antar-bagian untuk desktop lebar */}
+      <DashboardSectionRail sections={DASHBOARD_SECTIONS} ready={!loading} />
     </div>
   );
 }
