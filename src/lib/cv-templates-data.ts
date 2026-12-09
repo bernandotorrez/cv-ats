@@ -1,9 +1,53 @@
 import type { TemplateSlug } from "@/components/site/TemplatePreview";
 
 const FREE_TEMPLATES = ["jakarta", "bandung"];
-const PRO_TEMPLATES = ["semarang", "surabaya", "malang", "ubud", "bogor", "padang", "manado"];
+const PRO_TEMPLATES = [
+  "semarang",
+  "surabaya",
+  "malang",
+  "ubud",
+  "bogor",
+  "padang",
+  "manado",
+  "solo",
+  "lombok",
+  "kupang",
+  "cirebon",
+];
 
 export const templatesData = [
+  {
+    slug: "kupang" as TemplateSlug,
+    name: "Kupang",
+    desc: "Gaya neobrutalism: header kuning mustard, garis hitam tebal, bayangan tegas, dan label bergaya stiker. Berani, playful, dan langsung mencuri perhatian.",
+    bestFor: "Desain, Konten & Startup",
+    tags: ["Kreatif", "Neobrutalism", "Berani"],
+    type: "Kreatif",
+  },
+  {
+    slug: "cirebon" as TemplateSlug,
+    name: "Cirebon",
+    desc: "Gaya Retro UI: setiap bagian tampil seperti jendela aplikasi jadul lengkap dengan title bar, nama disorot kuning, dan foto bergaya stiker.",
+    bestFor: "Kreatif, Developer & Game",
+    tags: ["Kreatif", "Retro", "Neobrutalism"],
+    type: "Kreatif",
+  },
+  {
+    slug: "lombok" as TemplateSlug,
+    name: "Lombok",
+    desc: "Header navy yang tegas dengan aksen coral, label periode berwarna, dan sidebar keahlian bertingkat. Berkesan modern dan percaya diri, tetap mudah dibaca rekruter.",
+    bestFor: "Marketing, Startup & Tech",
+    tags: ["Kreatif", "Modern", "Header Berwarna"],
+    type: "Kreatif",
+  },
+  {
+    slug: "solo" as TemplateSlug,
+    name: "Solo",
+    desc: "Satu kolom dengan header terpusat, garis ganda, dan aksen marun yang elegan. Teks polos tanpa ikon sehingga aman dibaca sistem ATS.",
+    bestFor: "Hukum, Keuangan & Pemerintahan",
+    tags: ["ATS", "Satu Kolom", "Elegan"],
+    type: "ATS-Friendly",
+  },
   {
     slug: "manado" as TemplateSlug,
     name: "Manado",

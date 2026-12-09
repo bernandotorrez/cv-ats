@@ -12,3 +12,7 @@ export { UbudTemplate } from "./UbudTemplate";
 export { BogorTemplate } from "./BogorTemplate";
 export { PadangTemplate } from "./PadangTemplate";
 export { ManadoTemplate } from "./ManadoTemplate";
+export { SoloTemplate } from "./SoloTemplate";
+export { LombokTemplate } from "./LombokTemplate";
+export { KupangTemplate } from "./KupangTemplate";
+export { CirebonTemplate } from "./CirebonTemplate";

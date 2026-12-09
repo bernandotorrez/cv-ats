@@ -855,6 +855,272 @@ export const previewData = {
       },
     ],
   } as CvData,
+  solo: {
+    personal: {
+      fullName: "Dimas Prasetyo",
+      headline: "Legal Counsel",
+      email: "dimas.prasetyo@email.com",
+      phone: "0812-4455-6677",
+      location: "Surakarta, Jawa Tengah",
+      linkedin: "linkedin.com/in/dimasprasetyo",
+      summary:
+        "Legal Counsel dengan 6 tahun pengalaman di bidang hukum korporasi, perjanjian komersial, dan kepatuhan. Terbiasa mendampingi transaksi bernilai miliaran rupiah dan menyederhanakan risiko hukum menjadi rekomendasi bisnis yang jelas.",
+      summaryAlign: "justify" as const,
+    },
+    experiences: [
+      {
+        id: "1",
+        position: "Legal Counsel",
+        company: "PT Batik Nusantara Tbk",
+        location: "Surakarta",
+        startDate: "Apr 2021",
+        current: true,
+        endDate: "",
+        description:
+          "• Meninjau dan menegosiasikan 150+ perjanjian distribusi dan kemitraan per tahun\n• Menyusun kebijakan kepatuhan anti-korupsi yang diadopsi di 14 anak usaha\n• Menurunkan sengketa kontrak 35% lewat standardisasi template perjanjian",
+      },
+      {
+        id: "2",
+        position: "Associate",
+        company: "Hadi & Rekan Law Firm",
+        location: "Semarang",
+        startDate: "Agu 2018",
+        current: false,
+        endDate: "Mar 2021",
+        description:
+          "• Melakukan uji tuntas hukum untuk 12 transaksi akuisisi\n• Mendampingi klien dalam 20+ perkara perdata di pengadilan negeri",
+      },
+    ],
+    educations: [
+      {
+        id: "1",
+        school: "Universitas Sebelas Maret",
+        degree: "S1",
+        field: "Ilmu Hukum",
+        startDate: "2014",
+        endDate: "2018",
+        description: "IPK 3.78 · Lulus dengan pujian",
+      },
+    ],
+    skills: [
+      { id: "1", name: "Hukum Korporasi" },
+      { id: "2", name: "Contract Drafting" },
+      { id: "3", name: "Legal Due Diligence" },
+      { id: "4", name: "Compliance & GCG" },
+      { id: "5", name: "Negosiasi" },
+    ],
+    languages: [
+      { id: "1", name: "Bahasa Indonesia", level: "Native" },
+      { id: "2", name: "English", level: "Professional" },
+    ],
+    certificates: [
+      { id: "1", name: "Pendidikan Khusus Profesi Advokat", issuer: "PERADI", date: "2019" },
+      { id: "2", name: "Certified Compliance Officer", issuer: "LSP MKS", date: "2022" },
+    ],
+    internships: [],
+    organizations: [],
+  } as CvData,
+  lombok: {
+    personal: {
+      fullName: "Ayu Lestari",
+      headline: "Growth Marketing Lead",
+      email: "ayu.lestari@email.com",
+      phone: "0819-3344-5566",
+      location: "Mataram, NTB",
+      linkedin: "linkedin.com/in/ayulestari",
+      website: "ayulestari.id",
+      summary:
+        "Growth marketer dengan 5 tahun pengalaman membesarkan startup travel dan e-commerce. Menggabungkan data, eksperimen, dan cerita brand untuk menumbuhkan pengguna secara berkelanjutan.",
+      summaryAlign: "left" as const,
+    },
+    experiences: [
+      {
+        id: "1",
+        position: "Growth Marketing Lead",
+        company: "Rinjani Trip",
+        location: "Mataram",
+        startDate: "Jan 2022",
+        current: true,
+        endDate: "",
+        description:
+          "• Menaikkan pengguna aktif bulanan dari 40 rb ke 180 rb dalam 18 bulan\n• Menjalankan 60+ eksperimen A/B di funnel pemesanan\n• Memimpin tim 5 orang: konten, performance ads, dan CRM",
+      },
+      {
+        id: "2",
+        position: "Digital Marketing Specialist",
+        company: "Sasak Commerce",
+        location: "Remote",
+        startDate: "Mar 2019",
+        current: false,
+        endDate: "Des 2021",
+        description:
+          "• Menurunkan biaya akuisisi pelanggan 32% lewat optimasi kampanye Meta dan Google\n• Membangun program afiliasi dengan 400+ kreator lokal",
+      },
+    ],
+    educations: [
+      {
+        id: "1",
+        school: "Universitas Mataram",
+        degree: "S1",
+        field: "Manajemen",
+        startDate: "2015",
+        endDate: "2019",
+      },
+    ],
+    skills: [
+      { id: "1", name: "Growth Strategy", level: "Expert" },
+      { id: "2", name: "Performance Ads", level: "Expert" },
+      { id: "3", name: "SQL & Analytics", level: "Advanced" },
+      { id: "4", name: "Copywriting", level: "Advanced" },
+      { id: "5", name: "Figma", level: "Intermediate" },
+    ],
+    languages: [
+      { id: "1", name: "Bahasa Indonesia", level: "Native" },
+      { id: "2", name: "English", level: "Fluent" },
+    ],
+    certificates: [
+      { id: "1", name: "Google Ads Search", issuer: "Google", date: "2023" },
+      { id: "2", name: "Growth Marketing", issuer: "CXL Institute", date: "2022" },
+    ],
+    internships: [],
+    organizations: [
+      {
+        id: "1",
+        name: "Komunitas Startup Lombok",
+        role: "Ketua",
+        startDate: "2021",
+        endDate: "Sekarang",
+        description: "• Menyelenggarakan demo day tahunan untuk 25+ startup lokal",
+      },
+    ],
+  } as CvData,
+  kupang: {
+    personal: {
+      fullName: "Yohana Ndun",
+      headline: "Content Creator & Copywriter",
+      email: "yohana.ndun@email.com",
+      phone: "0852-1122-3344",
+      location: "Kupang, NTT",
+      linkedin: "linkedin.com/in/yohanandun",
+      website: "yohanandun.id",
+      summary:
+        "Content creator dan copywriter dengan 4 tahun pengalaman membangun brand lewat video pendek, kampanye media sosial, dan tulisan yang bikin orang berhenti scroll. Terbiasa bekerja cepat dengan data performa konten.",
+      summaryAlign: "left" as const,
+    },
+    experiences: [
+      {
+        id: "1",
+        position: "Lead Content Creator",
+        company: "Sasando Studio",
+        location: "Kupang",
+        startDate: "Feb 2023",
+        current: true,
+        endDate: "",
+        description:
+          "• Menaikkan pengikut TikTok brand dari 8 rb ke 210 rb dalam 14 bulan\n• Memproduksi 30+ video pendek per bulan bersama tim 4 orang\n• Menyusun content pillar dan kalender konten untuk 6 klien",
+      },
+      {
+        id: "2",
+        position: "Copywriter",
+        company: "Flobamora Digital",
+        location: "Remote",
+        startDate: "Jun 2021",
+        current: false,
+        endDate: "Jan 2023",
+        description:
+          "• Menulis naskah iklan dengan CTR rata-rata 2,8%\n• Membuat panduan tone of voice untuk 3 brand lokal",
+      },
+    ],
+    educations: [
+      {
+        id: "1",
+        school: "Universitas Nusa Cendana",
+        degree: "S1",
+        field: "Ilmu Komunikasi",
+        startDate: "2017",
+        endDate: "2021",
+      },
+    ],
+    skills: [
+      { id: "1", name: "Short-form Video", level: "Expert" },
+      { id: "2", name: "Copywriting", level: "Expert" },
+      { id: "3", name: "CapCut & Premiere", level: "Advanced" },
+      { id: "4", name: "Social Analytics", level: "Advanced" },
+      { id: "5", name: "Canva", level: "Intermediate" },
+    ],
+    languages: [
+      { id: "1", name: "Bahasa Indonesia", level: "Native" },
+      { id: "2", name: "English", level: "Professional" },
+    ],
+    certificates: [
+      { id: "1", name: "Meta Certified Creative Strategist", issuer: "Meta", date: "2023" },
+      { id: "2", name: "Content Marketing", issuer: "HubSpot Academy", date: "2022" },
+    ],
+    internships: [],
+    organizations: [],
+  } as CvData,
+  cirebon: {
+    personal: {
+      fullName: "Raka Pratama",
+      headline: "Frontend Developer",
+      email: "raka.pratama@email.com",
+      phone: "0857-6677-8899",
+      location: "Cirebon, Jawa Barat",
+      linkedin: "linkedin.com/in/rakapratama",
+      website: "github.com/rakapratama",
+      summary:
+        "Frontend developer dengan 4 tahun pengalaman membangun aplikasi web yang cepat dan mudah diakses. Suka mengubah desain Figma jadi antarmuka React yang rapi, dan sesekali membuat game kecil di waktu luang.",
+      summaryAlign: "left" as const,
+    },
+    experiences: [
+      {
+        id: "1",
+        position: "Frontend Developer",
+        company: "Batik Tech",
+        location: "Cirebon",
+        startDate: "Jan 2022",
+        current: true,
+        endDate: "",
+        description:
+          "• Memangkas waktu muat dashboard dari 6 detik ke 1,4 detik\n• Membangun pustaka komponen React yang dipakai 5 produk\n• Menaikkan skor aksesibilitas Lighthouse ke 98",
+      },
+      {
+        id: "2",
+        position: "Web Developer",
+        company: "Kanoman Creative",
+        location: "Remote",
+        startDate: "Agu 2020",
+        current: false,
+        endDate: "Des 2021",
+        description: "• Mengembangkan 20+ situs company profile dengan Next.js",
+      },
+    ],
+    educations: [
+      {
+        id: "1",
+        school: "Universitas Swadaya Gunung Jati",
+        degree: "S1",
+        field: "Teknik Informatika",
+        startDate: "2016",
+        endDate: "2020",
+      },
+    ],
+    skills: [
+      { id: "1", name: "React" },
+      { id: "2", name: "TypeScript" },
+      { id: "3", name: "Next.js" },
+      { id: "4", name: "Tailwind CSS" },
+      { id: "5", name: "Accessibility" },
+      { id: "6", name: "Figma" },
+    ],
+    languages: [
+      { id: "1", name: "Bahasa Indonesia", level: "Native" },
+      { id: "2", name: "English", level: "Professional" },
+    ],
+    certificates: [{ id: "1", name: "Meta Front-End Developer", issuer: "Coursera", date: "2022" }],
+    internships: [],
+    organizations: [],
+  } as CvData,
 };
 
 // Template mapping untuk halaman /template
@@ -872,6 +1138,10 @@ export const templateMap = {
   bogor: { name: "Bogor", premium: true },
   padang: { name: "Padang", premium: true },
   manado: { name: "Manado", premium: true },
+  solo: { name: "Solo", premium: true },
+  lombok: { name: "Lombok", premium: true },
+  kupang: { name: "Kupang", premium: true },
+  cirebon: { name: "Cirebon", premium: true },
 } as const;
 
 export type TemplateSlug = keyof typeof previewData;

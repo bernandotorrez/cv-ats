@@ -138,6 +138,28 @@ export const TEMPLATES = [
     description: "Kreatif dua kolom dengan sidebar teal gelap dan aksen amber.",
     isNeedLevelingSkill: true,
   },
+  {
+    id: "solo",
+    name: "Solo",
+    description: "Satu kolom ATS-friendly, header terpusat dan aksen marun yang elegan.",
+  },
+  {
+    id: "lombok",
+    name: "Lombok",
+    description: "Kreatif dengan header navy, aksen coral, dan sidebar keahlian bertingkat.",
+    isNeedLevelingSkill: true,
+  },
+  {
+    id: "kupang",
+    name: "Kupang",
+    description: "Neobrutalism: blok kuning, garis hitam tebal, dan bayangan tegas.",
+    isNeedLevelingSkill: true,
+  },
+  {
+    id: "cirebon",
+    name: "Cirebon",
+    description: "Retro UI: kotak bergaya jendela jadul dengan sorotan kuning.",
+  },
 ] as const;
 
 export type TemplateId = (typeof TEMPLATES)[number]["id"];

@@ -16,6 +16,10 @@ import {
   BogorTemplate,
   PadangTemplate,
   ManadoTemplate,
+  SoloTemplate,
+  LombokTemplate,
+  KupangTemplate,
+  CirebonTemplate,
 } from "./templates";
 
 function formatDescription(text: string): string {
@@ -154,6 +158,22 @@ export function CvPreview({
         return (
           <ManadoTemplate data={formattedData} sectionOrder={sectionOrder} language={language} />
         );
+      case "solo":
+        return (
+          <SoloTemplate data={formattedData} sectionOrder={sectionOrder} language={language} />
+        );
+      case "lombok":
+        return (
+          <LombokTemplate data={formattedData} sectionOrder={sectionOrder} language={language} />
+        );
+      case "kupang":
+        return (
+          <KupangTemplate data={formattedData} sectionOrder={sectionOrder} language={language} />
+        );
+      case "cirebon":
+        return (
+          <CirebonTemplate data={formattedData} sectionOrder={sectionOrder} language={language} />
+        );
       case "jakarta":
       default:
         return (
@@ -211,7 +231,7 @@ export function CvWatermark({ className }: { className?: string }) {
         width: "100%",
         color: "#000000",
         fontFamily: CV_FONT_STACK,
-          fontFeatureSettings: "normal",
+        fontFeatureSettings: "normal",
         fontSize: "8.5pt",
         lineHeight: 1.2,
       }}
@@ -267,7 +287,7 @@ export function MultiPageCvPreview({
               minHeight: `${A4_HEIGHT_MM}mm`,
               padding: `${PADDING_MM}mm`,
               fontFamily: CV_FONT_STACK,
-          fontFeatureSettings: "normal",
+              fontFeatureSettings: "normal",
               fontSize: "10.5pt",
               lineHeight: 1.5,
               transform: `scale(${scale})`,

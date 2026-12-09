@@ -21,6 +21,10 @@ import { UbudTemplate } from "@/components/cv/templates/UbudTemplate";
 import { BogorTemplate } from "@/components/cv/templates/BogorTemplate";
 import { PadangTemplate } from "@/components/cv/templates/PadangTemplate";
 import { ManadoTemplate } from "@/components/cv/templates/ManadoTemplate";
+import { SoloTemplate } from "@/components/cv/templates/SoloTemplate";
+import { LombokTemplate } from "@/components/cv/templates/LombokTemplate";
+import { KupangTemplate } from "@/components/cv/templates/KupangTemplate";
+import { CirebonTemplate } from "@/components/cv/templates/CirebonTemplate";
 
 const templateComponents = {
   bali: BaliTemplate,
@@ -36,6 +40,10 @@ const templateComponents = {
   bogor: BogorTemplate,
   padang: PadangTemplate,
   manado: ManadoTemplate,
+  solo: SoloTemplate,
+  lombok: LombokTemplate,
+  kupang: KupangTemplate,
+  cirebon: CirebonTemplate,
 };
 
 export function TemplateGallery() {

@@ -52,6 +52,13 @@ const COLOR_PADANG_ACCENT = "1e4e8c";
 const COLOR_PADANG_MUTED = "4b5563";
 const COLOR_MANADO_PRIMARY = "12343b";
 const COLOR_MANADO_ACCENT = "b4641c";
+const COLOR_SOLO_ACCENT = "7a1f2b";
+const COLOR_SOLO_MUTED = "57534e";
+const COLOR_LOMBOK_NAVY = "1d2b53";
+const COLOR_LOMBOK_CORAL = "c2410c";
+const COLOR_BRUTAL_INK = "111111";
+const COLOR_KUPANG_MUSTARD = "f7d55c";
+const COLOR_CIREBON_YELLOW = "ffdc58";
 
 function headingSection(text: string, spacing?: { before?: number; after?: number }): Paragraph[] {
   return [
@@ -824,6 +831,242 @@ function buildManadoHeader(cv: CvData): Paragraph[] {
   return paras;
 }
 
+function buildSoloHeader(cv: CvData): Paragraph[] {
+  const fullName = (cv.personal.fullName || "Nama Lengkap").toUpperCase();
+  const contact = [
+    cv.personal.location,
+    cv.personal.phone,
+    cv.personal.email,
+    cv.personal.linkedin,
+    cv.personal.website,
+  ]
+    .filter(Boolean)
+    .join("   |   ");
+
+  const paras: Paragraph[] = [
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [
+        new TextRun({
+          text: fullName,
+          bold: true,
+          size: 44,
+          font: FONT_NAME,
+          color: COLOR_TEXT,
+          characterSpacing: 50,
+        }),
+      ],
+      spacing: { after: 40 },
+    }),
+  ];
+
+  if (cv.personal.headline) {
+    paras.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [
+          new TextRun({
+            text: cv.personal.headline,
+            bold: true,
+            size: 21,
+            font: FONT_NAME,
+            color: COLOR_SOLO_ACCENT,
+            characterSpacing: 30,
+          }),
+        ],
+        spacing: { after: 60 },
+      }),
+    );
+  }
+
+  if (contact) {
+    paras.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [
+          new TextRun({ text: contact, size: 18, font: FONT_NAME, color: COLOR_SOLO_MUTED }),
+        ],
+        spacing: { after: 60 },
+      }),
+    );
+  }
+
+  paras.push(
+    new Paragraph({
+      border: {
+        bottom: { style: BorderStyle.DOUBLE, size: 6, color: COLOR_SOLO_ACCENT, space: 4 },
+      },
+      spacing: { after: 120 },
+      children: [],
+    }),
+  );
+
+  return paras;
+}
+
+function buildLombokHeader(cv: CvData): Paragraph[] {
+  const fullName = cv.personal.fullName || "Nama Lengkap";
+  const contact = [
+    cv.personal.phone,
+    cv.personal.email,
+    cv.personal.location,
+    cv.personal.linkedin,
+    cv.personal.website,
+  ]
+    .filter(Boolean)
+    .join("  •  ");
+  const shading = { type: ShadingType.SOLID, color: COLOR_LOMBOK_NAVY, fill: COLOR_LOMBOK_NAVY };
+
+  const paras: Paragraph[] = [
+    new Paragraph({
+      shading,
+      children: [
+        new TextRun({
+          text: ` ${fullName}`,
+          bold: true,
+          size: 48,
+          font: FONT_DISPLAY,
+          color: "ffffff",
+        }),
+      ],
+      spacing: { after: 0 },
+    }),
+  ];
+
+  if (cv.personal.headline) {
+    paras.push(
+      new Paragraph({
+        shading,
+        children: [
+          new TextRun({
+            text: `  ${cv.personal.headline.toUpperCase()}`,
+            bold: true,
+            size: 19,
+            font: FONT_NAME,
+            color: "ff9a7f",
+            characterSpacing: 40,
+          }),
+        ],
+        spacing: { after: 0 },
+      }),
+    );
+  }
+
+  if (contact) {
+    paras.push(
+      new Paragraph({
+        shading,
+        children: [
+          new TextRun({ text: `  ${contact}`, size: 17, font: FONT_NAME, color: "c9d1ec" }),
+        ],
+        spacing: { after: 160 },
+      }),
+    );
+  }
+
+  paras.push(
+    new Paragraph({
+      border: {
+        bottom: { style: BorderStyle.SINGLE, size: 12, color: COLOR_LOMBOK_CORAL, space: 4 },
+      },
+      spacing: { after: 120 },
+      children: [],
+    }),
+  );
+
+  return paras;
+}
+
+/** Header Kupang & Cirebon (neobrutalism): blok warna dengan garis hitam tebal. */
+function buildBrutalHeader(cv: CvData, fill: string, retro: boolean): Paragraph[] {
+  const fullName = (cv.personal.fullName || "Nama Lengkap").toUpperCase();
+  const contact = [
+    cv.personal.email,
+    cv.personal.phone,
+    cv.personal.location,
+    cv.personal.linkedin,
+    cv.personal.website,
+  ]
+    .filter(Boolean)
+    .join("  /  ");
+  const shading = { type: ShadingType.SOLID, color: fill, fill };
+  const box = { style: BorderStyle.SINGLE, size: 18, color: COLOR_BRUTAL_INK, space: 4 };
+  const paras: Paragraph[] = [];
+
+  if (retro) {
+    paras.push(
+      new Paragraph({
+        shading: { type: ShadingType.SOLID, color: COLOR_BRUTAL_INK, fill: COLOR_BRUTAL_INK },
+        border: { top: box, left: box, right: box },
+        children: [
+          new TextRun({
+            text: " ● ● ●  curriculum-vitae.exe",
+            size: 16,
+            font: "Courier New",
+            color: "f5f5f5",
+          }),
+        ],
+      }),
+    );
+  }
+
+  paras.push(
+    new Paragraph({
+      shading,
+      border: retro ? { left: box, right: box } : { top: box, left: box, right: box },
+      children: [
+        new TextRun({
+          text: ` ${fullName}`,
+          bold: true,
+          size: 50,
+          font: FONT_DISPLAY,
+          color: COLOR_BRUTAL_INK,
+        }),
+      ],
+      spacing: { after: 0 },
+    }),
+  );
+
+  if (cv.personal.headline) {
+    paras.push(
+      new Paragraph({
+        shading,
+        border: { left: box, right: box },
+        children: [
+          new TextRun({
+            text: retro ? ` > ${cv.personal.headline}` : ` ${cv.personal.headline.toUpperCase()}`,
+            bold: true,
+            size: 19,
+            font: "Courier New",
+            color: COLOR_BRUTAL_INK,
+          }),
+        ],
+        spacing: { after: 0 },
+      }),
+    );
+  }
+
+  paras.push(
+    new Paragraph({
+      shading,
+      border: { left: box, right: box, bottom: box },
+      children: contact
+        ? [
+            new TextRun({
+              text: ` ${contact}`,
+              size: 16,
+              font: "Courier New",
+              color: COLOR_BRUTAL_INK,
+            }),
+          ]
+        : [],
+      spacing: { after: 200 },
+    }),
+  );
+
+  return paras;
+}
+
 // ─── Main DOCX Generator ──────────────────────────────────────
 
 export async function generateDocx(cv: CvData, options: ExportOptions): Promise<Blob> {
@@ -868,6 +1111,18 @@ export async function generateDocx(cv: CvData, options: ExportOptions): Promise<
       break;
     case "manado":
       sections.push(...buildManadoHeader(cv));
+      break;
+    case "solo":
+      sections.push(...buildSoloHeader(cv));
+      break;
+    case "lombok":
+      sections.push(...buildLombokHeader(cv));
+      break;
+    case "kupang":
+      sections.push(...buildBrutalHeader(cv, COLOR_KUPANG_MUSTARD, false));
+      break;
+    case "cirebon":
+      sections.push(...buildBrutalHeader(cv, COLOR_CIREBON_YELLOW, true));
       break;
     case "jakarta":
     default:

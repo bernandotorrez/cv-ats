@@ -32,6 +32,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TEMPLATES } from "@/lib/cv-types";
 
 export const Route = createFileRoute("/_authenticated/akun")({
   head: () =>
@@ -482,7 +483,10 @@ export function AkunPage() {
                 {
                   icon: LayoutTemplate,
                   label: "Template Akses",
-                  value: subscription?.template_access === "all" ? "8 template" : "2 template",
+                  value:
+                    subscription?.template_access === "all"
+                      ? `${TEMPLATES.length} template`
+                      : "2 template",
                   color: "text-violet-600",
                 },
                 {
