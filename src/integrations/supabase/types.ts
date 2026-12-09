@@ -190,6 +190,8 @@ export type Database = {
           created_at: string;
           data: Json;
           portfolio_projects: Json;
+          portfolio_published: boolean;
+          portfolio_token: string | null;
           id: string;
           share_enabled: boolean;
           share_token: string | null;
@@ -203,6 +205,8 @@ export type Database = {
           created_at?: string;
           data?: Json;
           portfolio_projects?: Json;
+          portfolio_published?: boolean;
+          portfolio_token?: string | null;
           id?: string;
           share_enabled?: boolean;
           share_token?: string | null;
@@ -216,6 +220,8 @@ export type Database = {
           created_at?: string;
           data?: Json;
           portfolio_projects?: Json;
+          portfolio_published?: boolean;
+          portfolio_token?: string | null;
           id?: string;
           share_enabled?: boolean;
           share_token?: string | null;
@@ -395,6 +401,7 @@ export type Database = {
           quota_ai_suggest: number | null;
           quota_ai_tailor_cv: number | null;
           quota_cv_downloads: number | null;
+          quota_pro_photo: number;
           slug: string;
           sort_order: number;
           template_access: string;
@@ -416,6 +423,7 @@ export type Database = {
           quota_ai_suggest?: number | null;
           quota_ai_tailor_cv?: number | null;
           quota_cv_downloads?: number | null;
+          quota_pro_photo?: number;
           slug: string;
           sort_order?: number;
           template_access?: string;
@@ -437,6 +445,7 @@ export type Database = {
           quota_ai_suggest?: number | null;
           quota_ai_tailor_cv?: number | null;
           quota_cv_downloads?: number | null;
+          quota_pro_photo?: number;
           slug?: string;
           sort_order?: number;
           template_access?: string;
@@ -980,6 +989,11 @@ export type Database = {
       };
     };
     Functions: {
+      can_publish_portfolio: { Args: never; Returns: boolean };
+      set_portfolio_publication: {
+        Args: { p_cv_id: string; p_publish: boolean; p_projects?: Json };
+        Returns: { portfolio_published: boolean; portfolio_token: string | null }[];
+      };
       generate_share_token: { Args: never; Returns: string };
       has_role: {
         Args: {

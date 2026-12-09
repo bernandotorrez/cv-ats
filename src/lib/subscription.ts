@@ -18,6 +18,7 @@ export interface TierLimits {
   maxCvs: number | null;
   maxAiSuggestions: number | null;
   maxAtsScores: number | null;
+  maxAiJobMatch: number | null;
   maxGuidedSessions: number | null;
   maxCoverLetter: number | null;
   maxCvReview: number | null;
@@ -57,6 +58,7 @@ type DbSubscriptionRow = {
     max_cvs: number | null;
     quota_ai_suggest: number | null;
     quota_ai_score: number | null;
+    quota_ai_job_match: number | null;
     quota_ai_chat: number | null;
     quota_ai_cover_letter: number | null;
     quota_ai_keyword_extract: number | null;
@@ -92,6 +94,7 @@ const TIER_LIMITS: Record<Tier, TierLimits> = {
     maxCvs: 1,
     maxAiSuggestions: 1,
     maxAtsScores: 1,
+    maxAiJobMatch: 0,
     maxGuidedSessions: 10,
     maxCoverLetter: 0,
     maxCvReview: 0,
@@ -122,22 +125,23 @@ const TIER_LIMITS: Record<Tier, TierLimits> = {
     tierName: "Starter",
     priceMonthly: 15000,
     maxCvs: 3,
-    maxAiSuggestions: 50,
+    maxAiSuggestions: 25,
     maxAtsScores: 10,
+    maxAiJobMatch: 10,
     maxGuidedSessions: 30,
     maxCoverLetter: 10,
     maxCvReview: 10,
-    maxKeywordExtract: 20,
+    maxKeywordExtract: 10,
     maxTailorCv: 0,
     maxInterviewSimulator: 0,
-    maxAiChat: 50,
+    maxAiChat: 25,
     maxCvDownloads: null,
     enableCvReview: true,
     enableAiSuggest: true,
     enableAiScore: true,
     enableGuidedMode: true,
     enableTextPolish: true,
-    maxTextPolish: 50,
+    maxTextPolish: 25,
     enableCvTranslate: true,
     maxCvTranslate: 3,
     canDownloadDocx: true,
@@ -154,22 +158,23 @@ const TIER_LIMITS: Record<Tier, TierLimits> = {
     tierName: "Pro",
     priceMonthly: 35000,
     maxCvs: 10,
-    maxAiSuggestions: 200,
-    maxAtsScores: 50,
+    maxAiSuggestions: 100,
+    maxAtsScores: 35,
+    maxAiJobMatch: 50,
     maxGuidedSessions: 100,
-    maxCoverLetter: 50,
-    maxCvReview: 50,
-    maxKeywordExtract: 100,
-    maxTailorCv: 30,
-    maxInterviewSimulator: 50,
-    maxAiChat: 200,
+    maxCoverLetter: 25,
+    maxCvReview: 25,
+    maxKeywordExtract: 50,
+    maxTailorCv: 25,
+    maxInterviewSimulator: 25,
+    maxAiChat: 50,
     maxCvDownloads: null,
     enableCvReview: true,
     enableAiSuggest: true,
     enableAiScore: true,
     enableGuidedMode: true,
     enableTextPolish: true,
-    maxTextPolish: 200,
+    maxTextPolish: 100,
     enableCvTranslate: true,
     maxCvTranslate: 15,
     canDownloadDocx: true,
@@ -204,7 +209,7 @@ export async function getUserTierConfig(userId: string): Promise<TierLimits> {
         `tier_id, status, date_start, date_end,
         subscription_tiers!inner(
           slug, name, price_monthly,
-          max_cvs, quota_ai_suggest, quota_ai_score,
+          max_cvs, quota_ai_suggest, quota_ai_score, quota_ai_job_match,
           quota_ai_chat, quota_ai_cover_letter, quota_ai_keyword_extract,
           quota_ai_tailor_cv,
           quota_cv_downloads,
@@ -236,6 +241,7 @@ export async function getUserTierConfig(userId: string): Promise<TierLimits> {
         maxCvs: t.max_cvs ?? base.maxCvs,
         maxAiSuggestions: t.quota_ai_suggest ?? base.maxAiSuggestions,
         maxAtsScores: t.quota_ai_score ?? base.maxAtsScores,
+        maxAiJobMatch: t.quota_ai_job_match ?? base.maxAiJobMatch,
         maxCoverLetter: t.quota_ai_cover_letter ?? base.maxCoverLetter,
         maxCvReview: t.quota_cv_review ?? base.maxCvReview,
         maxKeywordExtract: t.quota_ai_keyword_extract ?? base.maxKeywordExtract,

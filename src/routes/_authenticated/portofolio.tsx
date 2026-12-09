@@ -51,6 +51,16 @@ function PortfolioPage() {
     enabled: Boolean(user),
   });
 
+  const publishAccess = useQuery({
+    queryKey: ["portfolio-publish-access", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("can_publish_portfolio");
+      if (error) throw error;
+      return data;
+    },
+    enabled: Boolean(user),
+  });
+
   const selected = cvList.data?.find((cv) => cv.id === cvId) ?? cvList.data?.[0];
   const selectedId = selected?.id;
   const detailsKey = ["portfolio-editor", user?.id, selectedId] as const;
@@ -59,7 +69,9 @@ function PortfolioPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("cvs")
-        .select("id, title, data, template_id, portfolio_projects, share_enabled, share_token")
+        .select(
+          "id, title, data, template_id, portfolio_projects, portfolio_published, portfolio_token",
+        )
         .eq("id", selectedId!)
         .eq("user_id", user!.id)
         .single();
@@ -119,6 +131,8 @@ function PortfolioPage() {
             <PortfolioWorkspace
               key={details.data.id}
               cv={details.data}
+              publishAccess={publishAccess.data}
+              retryAccess={publishAccess.isError ? () => void publishAccess.refetch() : undefined}
               onSaved={(fields) =>
                 queryClient.setQueryData<PortfolioCv>(detailsKey, (current) =>
                   current ? { ...current, ...fields } : current,
@@ -145,16 +159,28 @@ function LoadError({ retry }: { retry: () => void }) {
 
 type PortfolioCv = Pick<
   Tables<"cvs">,
-  "id" | "title" | "data" | "template_id" | "portfolio_projects" | "share_enabled" | "share_token"
+  | "id"
+  | "title"
+  | "data"
+  | "template_id"
+  | "portfolio_projects"
+  | "portfolio_published"
+  | "portfolio_token"
 >;
 
 function PortfolioWorkspace({
   cv,
+  publishAccess,
+  retryAccess,
   onSaved,
 }: {
   cv: PortfolioCv;
+  publishAccess: boolean | undefined;
+  retryAccess?: () => void;
   onSaved: (
-    fields: Partial<Pick<PortfolioCv, "portfolio_projects" | "share_enabled" | "share_token">>,
+    fields: Partial<
+      Pick<PortfolioCv, "portfolio_projects" | "portfolio_published" | "portfolio_token">
+    >,
   ) => void;
 }) {
   const [projects, setProjects] = useState(() => readPortfolioProjects(cv.portfolio_projects));
@@ -166,7 +192,9 @@ function PortfolioWorkspace({
   const dirty = projects !== savedProjects;
   const cvData = { ...emptyCv, ...(cv.data as unknown as CvData) };
   const shareUrl =
-    cv.share_enabled && cv.share_token ? publicCvUrl("portfolio", cv.share_token) : "";
+    publishAccess && cv.portfolio_published && cv.portfolio_token
+      ? publicCvUrl("portfolio", cv.portfolio_token)
+      : "";
 
   useBlocker({
     shouldBlockFn: () =>
@@ -176,33 +204,51 @@ function PortfolioWorkspace({
     disabled: !dirty && !pending,
   });
 
-  async function save(activate = false) {
+  async function saveProjects() {
     setPending(true);
     setStatus("");
     setError("");
     try {
-      let token = cv.share_token;
-      if (activate && !token) {
-        const { data, error } = await supabase.rpc("generate_share_token");
-        if (error) throw error;
-        token = data;
-      }
-      let update = supabase
+      const { error } = await supabase
         .from("cvs")
-        .update({
-          portfolio_projects: projects,
-          ...(activate && { share_enabled: true, share_token: token }),
-        })
-        .eq("id", cv.id);
-      if (activate && !cv.share_token) update = update.is("share_token", null);
-      const { data, error } = await update.select("share_enabled, share_token").single();
+        .update({ portfolio_projects: projects })
+        .eq("id", cv.id)
+        .select("id")
+        .single();
       if (error) throw error;
-      onSaved({ ...data, portfolio_projects: projects });
+      onSaved({ portfolio_projects: projects });
       setSavedProjects(projects);
-      setStatus(activate ? "Tautan portofolio aktif." : "Karya tersimpan.");
+      setStatus("Karya tersimpan.");
+    } catch {
+      setError("Karya gagal disimpan. Coba lagi.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function setPublication(publish: boolean) {
+    setPending(true);
+    setStatus("");
+    setError("");
+    try {
+      const { data, error } = await supabase
+        .rpc("set_portfolio_publication", {
+          p_cv_id: cv.id,
+          p_publish: publish,
+          ...(publish && { p_projects: projects }),
+        })
+        .single();
+      if (error) throw error;
+      onSaved({ ...data, ...(publish && { portfolio_projects: projects }) });
+      if (publish) setSavedProjects(projects);
+      setStatus(
+        publish ? "Portofolio terbit. Tautan siap dibagikan." : "Tautan portofolio dinonaktifkan.",
+      );
     } catch {
       setError(
-        activate ? "Tautan gagal diaktifkan. Coba lagi." : "Karya gagal disimpan. Coba lagi.",
+        publish
+          ? "Gagal menerbitkan portofolio. Periksa paket dan coba lagi."
+          : "Gagal menonaktifkan tautan. Coba lagi.",
       );
     } finally {
       setPending(false);
@@ -234,11 +280,11 @@ function PortfolioWorkspace({
         <p className="text-sm leading-relaxed text-gray-700">
           {shareUrl
             ? "Tautan aktif. Perubahan tampil di situs setelah disimpan."
-            : "Portofolio masih berupa draf. CV dan portofolio memakai pengaturan berbagi yang sama."}
+            : "Pratinjau dan simpan karya sebelum menerbitkan situs."}
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button disabled={!dirty || pending} onClick={() => void save()}>
-            {pending ? "Menyimpan…" : "Simpan karya"}
+          <Button disabled={!dirty || pending} onClick={() => void saveProjects()}>
+            Simpan karya
           </Button>
           <Dialog>
             <DialogTrigger asChild>
@@ -282,11 +328,42 @@ function PortfolioWorkspace({
               </Button>
               <WhatsAppShare portfolio shareUrl={shareUrl} fullName={cvData.personal.fullName} />
             </div>
+            <Button variant="outline" disabled={pending} onClick={() => void setPublication(false)}>
+              Nonaktifkan tautan portofolio
+            </Button>
           </div>
-        ) : (
-          <Button variant="outline" disabled={pending} onClick={() => void save(true)}>
-            <Link2 aria-hidden="true" /> Aktifkan tautan CV dan portofolio
+        ) : publishAccess ? (
+          <Button disabled={pending} onClick={() => void setPublication(true)}>
+            <Link2 aria-hidden="true" /> Terbitkan portofolio
           </Button>
+        ) : publishAccess === false ? (
+          <div className="space-y-3 border-t pt-4">
+            <p className="text-sm text-gray-700">
+              {cv.portfolio_published
+                ? "Tautan publik dijeda. Aktifkan paket Starter atau lebih tinggi untuk membagikannya kembali."
+                : "Publikasi dan tautan portofolio tersedia mulai paket Starter."}
+            </p>
+            <Button asChild variant="outline" className="min-h-11">
+              <Link to="/harga">Lihat paket Starter</Link>
+            </Button>
+            {cv.portfolio_published && (
+              <Button
+                variant="outline"
+                disabled={pending}
+                onClick={() => void setPublication(false)}
+              >
+                Nonaktifkan tautan portofolio
+              </Button>
+            )}
+          </div>
+        ) : retryAccess ? (
+          <Button variant="outline" onClick={retryAccess}>
+            Cek ulang paket
+          </Button>
+        ) : (
+          <p role="status" className="text-sm text-gray-700">
+            Memeriksa paket…
+          </p>
         )}
         <div role="status" className="text-sm text-green-800">
           {status}

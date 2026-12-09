@@ -14,7 +14,7 @@ interface SharedPortfolioRow {
   user_id: string | null;
   title: string;
   template_id: string;
-  data: CvData & { projects?: Json };
+  data: CvData & { projects?: Json; cv_share_token?: string | null };
   created_at: string;
   updated_at: string;
 }
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/portfolio/$token")({
 
     if (error || !data) throw notFound();
 
-    const { projects, ...profile } = data.data;
+    const { projects, cv_share_token: cvShareToken, ...profile } = data.data;
     const cvData = { ...emptyCv, ...profile };
 
     return {
@@ -54,6 +54,7 @@ export const Route = createFileRoute("/portfolio/$token")({
       fullName: cvData.personal.fullName,
       headline: cvData.personal.headline,
       token: params.token,
+      cvShareToken,
     };
   },
   head: ({ loaderData }) => {
@@ -80,8 +81,18 @@ export const Route = createFileRoute("/portfolio/$token")({
 });
 
 function SharePage() {
-  const { title, templateId, cvData, projects, createdAt, updatedAt, cvId, userId, token } =
-    Route.useLoaderData();
+  const {
+    title,
+    templateId,
+    cvData,
+    projects,
+    createdAt,
+    updatedAt,
+    cvId,
+    userId,
+    token,
+    cvShareToken,
+  } = Route.useLoaderData();
   useEffect(() => {
     if (!cvId || !userId) return;
     void (supabase as any).from("cv_analytics").insert({
@@ -97,7 +108,7 @@ function SharePage() {
       templateId={templateId}
       cvData={cvData}
       projects={projects}
-      publication={{ token, updated: updatedAt || createdAt, cvId, userId }}
+      publication={{ token, cvShareToken, updated: updatedAt || createdAt, cvId, userId }}
     />
   );
 }

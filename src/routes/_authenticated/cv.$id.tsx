@@ -319,13 +319,17 @@ function CvEditorPage() {
       setShareToken(row.share_token ?? null);
       const { data: sub } = await (supabase as any)
         .from("user_subscriptions")
-        .select("subscription_tiers!inner(slug, template_access_detail)")
+        .select(
+          "date_start, date_end, subscription_tiers!inner(slug, template_access_detail, quota_pro_photo)",
+        )
         .eq("user_id", row.user_id)
         .eq("status", "active")
         .single();
       const { data: profile } = await (supabase as any)
         .from("profiles")
-        .select("has_upload_cv, upload_cv_end_date, quota_pro_photo, quota_pro_photo_purchased, quota_upload_cv")
+        .select(
+          "has_upload_cv, upload_cv_end_date, quota_pro_photo, quota_pro_photo_reset_at, quota_pro_photo_purchased, quota_upload_cv",
+        )
         .eq("id", row.user_id)
         .single();
       if (profile) {
@@ -334,7 +338,15 @@ function CvEditorPage() {
           isUnlocked = new Date(profile.upload_cv_end_date) > new Date();
         }
         setHasUploadCvFeature(isUnlocked);
-        setQuotaProPhoto((profile.quota_pro_photo || 0) + (profile.quota_pro_photo_purchased || 0));
+        const now = new Date();
+        const activeTier =
+          sub && new Date(sub.date_start) <= now && (!sub.date_end || new Date(sub.date_end) > now);
+        const allocation = activeTier ? sub.subscription_tiers.quota_pro_photo ?? 0 : 0;
+        const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+        const quotaReset =
+          profile.quota_pro_photo_reset_at && new Date(profile.quota_pro_photo_reset_at) >= monthStart;
+        const tierQuota = quotaReset ? Math.min(profile.quota_pro_photo ?? 0, allocation) : allocation;
+        setQuotaProPhoto(tierQuota + (profile.quota_pro_photo_purchased ?? 0));
         setQuotaUploadCv(profile.quota_upload_cv || 0);
       }
       if (sub) {
@@ -1530,7 +1542,7 @@ function CvEditorPage() {
               className="h-auto min-h-11 w-full whitespace-normal text-gray-700 hover:text-destructive gap-1.5"
               onClick={() => handleToggleShare()}
             >
-              <ShieldX className="h-4 w-4" /> Nonaktifkan tautan CV dan portofolio
+              <ShieldX className="h-4 w-4" /> Nonaktifkan tautan CV
             </Button>
           </div>
         </DialogContent>

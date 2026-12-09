@@ -19,7 +19,6 @@ import { limitText, readJsonBody, ValidationError } from "../_shared/validation.
 const KIE_BASE = "https://api.kie.ai/api/v1/jobs";
 const TASK_ID_PATTERN = /^[A-Za-z0-9_-]{8,128}$/;
 const MAX_RESULT_BYTES = 15 * 1024 * 1024;
-const TIER_PHOTO_QUOTA: Record<string, number> = { starter: 2, pro: 5 };
 
 type QuotaColumn = "quota_pro_photo" | "quota_pro_photo_purchased";
 
@@ -227,50 +226,51 @@ async function handleCreate(
   if (!rawImageUrl) return json(req, { error: "Missing imageUrl" }, 400);
   const imageUrl = assertOwnStorageUrl(rawImageUrl);
 
-  const { data: profile } = await admin
-    .from("profiles")
-    .select("quota_pro_photo_reset_at")
-    .eq("id", userId)
-    .single();
+  const now = new Date();
+  const { data: subscription, error: subscriptionError } = await admin
+    .from("user_subscriptions")
+    .select("subscription_tiers!inner(quota_pro_photo)")
+    .eq("user_id", userId)
+    .eq("status", "active")
+    .lte("date_start", now.toISOString())
+    .or(`date_end.is.null,date_end.gt.${now.toISOString()}`)
+    .order("date_end", { ascending: false, nullsFirst: false })
+    .limit(1)
+    .maybeSingle();
 
-  // Lazy monthly reset untuk kuota tier
-  const monthStart = new Date();
-  monthStart.setDate(1);
-  monthStart.setHours(0, 0, 0, 0);
+  if (subscriptionError) {
+    console.error("pro-photo subscription lookup failed:", subscriptionError);
+    return json(req, { error: "Gagal memverifikasi kuota. Silakan coba lagi." }, 500);
+  }
 
-  const lastReset = profile?.quota_pro_photo_reset_at
-    ? new Date(profile.quota_pro_photo_reset_at)
-    : null;
-  if (!lastReset || lastReset < monthStart) {
-    const { data: sub } = await admin
-      .from("user_subscriptions")
-      .select("subscription_tiers!inner(slug)")
-      .eq("user_id", userId)
-      .eq("status", "active")
-      .maybeSingle();
+  const tier = (subscription as { subscription_tiers?: { quota_pro_photo: number } } | null)
+    ?.subscription_tiers;
+  const tierAllocation = tier?.quota_pro_photo ?? 0;
+  if (tierAllocation > 0) {
+    const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+    const { error } = await admin
+      .from("profiles")
+      .update({
+        quota_pro_photo: tierAllocation,
+        quota_pro_photo_reset_at: now.toISOString(),
+      })
+      .eq("id", userId)
+      .or(
+        `quota_pro_photo_reset_at.is.null,quota_pro_photo_reset_at.lt."${monthStart.toISOString()}"`,
+      );
 
-    const tierSlug = (sub as { subscription_tiers?: { slug?: string } } | null)?.subscription_tiers
-      ?.slug;
-    const tierAllocation = tierSlug ? TIER_PHOTO_QUOTA[tierSlug] : undefined;
-
-    if (tierAllocation !== undefined) {
-      // Kondisional: hanya satu request paralel yang melakukan reset bulan ini
-      await admin
-        .from("profiles")
-        .update({
-          quota_pro_photo: tierAllocation,
-          quota_pro_photo_reset_at: new Date().toISOString(),
-        })
-        .eq("id", userId)
-        .or(
-          `quota_pro_photo_reset_at.is.null,quota_pro_photo_reset_at.lt."${monthStart.toISOString()}"`,
-        );
+    if (error) {
+      console.error("pro-photo quota reset failed:", error);
+      return json(req, { error: "Gagal memverifikasi kuota. Silakan coba lagi." }, 500);
     }
   }
 
-  // Konsumsi kuota secara atomik: kuota tier dulu, lalu kuota beli (add-on)
+  const columns: QuotaColumn[] =
+    tierAllocation > 0
+      ? ["quota_pro_photo", "quota_pro_photo_purchased"]
+      : ["quota_pro_photo_purchased"];
   let consumedColumn: QuotaColumn | null = null;
-  for (const column of ["quota_pro_photo", "quota_pro_photo_purchased"] as const) {
+  for (const column of columns) {
     const { data: ok, error } = await admin.rpc("consume_profile_quota", {
       p_user: userId,
       p_column: column,

@@ -61,23 +61,23 @@ ON CONFLICT (slug) DO UPDATE SET
 INSERT INTO public.subscription_tiers (slug, name, description, price_monthly, max_cvs, quota_ai_suggest, quota_ai_score, quota_ai_chat, quota_ai_cover_letter, quota_ai_keyword_extract, quota_cv_downloads, template_access, features, enable_cv_review, enable_cover_letter, enable_keyword_extractor, enable_cv_comparison, enable_interview_simulator, enable_analytics, enable_linkedin_optimize, enable_text_polish, quota_ai_polish, enable_guided_mode, quota_guided_mode, sort_order) VALUES
   ('free', 'Free', 'Paket gratis selamanya untuk mulai membuat CV ATS.', 0,
    1, 1, 1, 5, 0, 0, 1, 'basic',
-   '["1 CV aktif", "2 template basic", "1x saran AI / bulan", "1x scoring / bulan", "1x perbaiki teks / bulan", "10x guided mode / bulan", "5x AI chat / bulan", "Export PDF dengan watermark"]'::jsonb,
+   '["1 CV aktif", "Edit karya dan pratinjau portofolio", "2 template basic", "1x saran AI / bulan", "1x scoring / bulan", "1x perbaiki teks / bulan", "10x guided mode / bulan", "5x AI chat / bulan", "Export PDF dengan watermark"]'::jsonb,
    false, false, false, false, false, false, false,
    true, 1,
    true, 10,
    1),
   ('starter', 'Starter', 'Untuk job seeker serius yang butuh lebih banyak CV & AI.', 15000,
-   3, 50, 10, 50, 10, 20, NULL, 'all',
-   '["3 CV aktif", "Sebagian template premium", "50x saran AI / bulan", "10x scoring / bulan", "50x perbaiki teks / bulan", "30x guided mode / bulan", "10x cover letter / bulan", "10x CV review HR / bulan", "20x AI Job Match Score / bulan", "20x keyword extractor / bulan", "10x Upload CV / bulan", "2x Enhance Foto / bulan", "50x AI chat / bulan", "Export PDF tanpa watermark"]'::jsonb,
+   3, 25, 10, 25, 10, 10, NULL, 'all',
+   '["3 CV aktif", "Terbitkan dan bagikan portofolio", "Sebagian template premium", "25x saran AI / bulan", "10x scoring / bulan", "25x perbaiki teks / bulan", "30x guided mode / bulan", "10x cover letter / bulan", "10x CV review HR / bulan", "10x AI Job Match Score / bulan", "10x keyword extractor / bulan", "10x Upload CV / bulan", "25x AI chat / bulan", "Export PDF tanpa watermark"]'::jsonb,
    true, true, true, false, false, false, false,
-   true, 50,
+   true, 25,
    true, 30,
    2),
   ('pro', 'Pro', 'Untuk profesional & career switcher yang ingin fitur lengkap.', 35000,
-   10, 200, 50, 200, 50, 100, NULL, 'all',
-   '["10 CV aktif", "Semua template premium", "200x saran AI / bulan", "50x scoring / bulan", "200x perbaiki teks / bulan", "100x guided mode / bulan", "50x cover letter / bulan", "50x CV review HR / bulan", "100x AI Job Match Score / bulan", "30x Auto Tailor CV / bulan", "100x keyword extractor / bulan", "20x Upload CV / bulan", "5x Enhance Foto / bulan", "50x simulasi wawancara / bulan", "200x AI chat / bulan", "CV comparison dan analitik CV", "Dukungan prioritas 24/7"]'::jsonb,
+   10, 100, 35, 50, 25, 50, NULL, 'all',
+   '["10 CV aktif", "Terbitkan dan bagikan portofolio", "Semua template premium", "100x saran AI / bulan", "35x scoring / bulan", "100x perbaiki teks / bulan", "100x guided mode / bulan", "25x cover letter / bulan", "25x CV review HR / bulan", "50x AI Job Match Score / bulan", "25x Auto Tailor CV / bulan", "50x keyword extractor / bulan", "20x Upload CV / bulan", "2x Enhance Foto / bulan", "25x simulasi wawancara / bulan", "50x AI chat / bulan", "CV comparison dan analitik CV", "Dukungan prioritas 24/7"]'::jsonb,
    true, true, true, true, true, true, true,
-   true, 200,
+   true, 100,
    true, 100,
    3),
   ('pro_plus', 'Pro+', 'Paket terlengkap dengan LinkedIn Optimizer.', 99000,
@@ -93,10 +93,11 @@ ALTER TABLE public.subscription_tiers
   ADD COLUMN IF NOT EXISTS quota_ai_tailor_cv INTEGER DEFAULT 0;
 
 UPDATE public.subscription_tiers SET quota_ai_tailor_cv = 0 WHERE slug IN ('free', 'starter');
-UPDATE public.subscription_tiers SET quota_ai_tailor_cv = 30 WHERE slug = 'pro';
+UPDATE public.subscription_tiers SET quota_ai_tailor_cv = 25 WHERE slug = 'pro';
 
 -- Kolom kuota yang ditambahkan migrasi belakangan: isi untuk paket yang baru dibuat di atas.
 -- (Database lama sudah diatur oleh migrasinya masing-masing; nilai ini sama.)
 UPDATE public.subscription_tiers SET quota_cv_review = 0, quota_ai_job_match = 0, quota_interview_simulator = 0, enable_cv_translate = false, quota_ai_translate = 0 WHERE slug = 'free';
-UPDATE public.subscription_tiers SET quota_cv_review = 10, quota_ai_job_match = 20, quota_interview_simulator = 0, enable_cv_translate = true, quota_ai_translate = 3 WHERE slug = 'starter';
-UPDATE public.subscription_tiers SET quota_cv_review = 50, quota_ai_job_match = 100, quota_interview_simulator = 50, enable_cv_translate = true, quota_ai_translate = 15 WHERE slug IN ('pro', 'pro_plus');
+UPDATE public.subscription_tiers SET quota_cv_review = 10, quota_ai_job_match = 10, quota_interview_simulator = 0, enable_cv_translate = true, quota_ai_translate = 3 WHERE slug = 'starter';
+UPDATE public.subscription_tiers SET quota_cv_review = 50, quota_ai_job_match = 100, quota_interview_simulator = 50, enable_cv_translate = true, quota_ai_translate = 15 WHERE slug = 'pro_plus';
+UPDATE public.subscription_tiers SET quota_cv_review = 25, quota_ai_job_match = 50, quota_interview_simulator = 25, enable_cv_translate = true, quota_ai_translate = 15, quota_pro_photo = 2 WHERE slug = 'pro';

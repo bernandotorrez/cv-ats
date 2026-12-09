@@ -107,7 +107,7 @@ function CvListPage() {
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [shareCv, setShareCv] = useState<CvRow | null>(null);
   const [shareGenerating, setShareGenerating] = useState(false);
-  const [copiedLink, setCopiedLink] = useState<"cv" | "portfolio" | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
   const shareInputRef = useRef<HTMLInputElement>(null);
   const [deleteTarget, setDeleteTarget] = useState<CvRow | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -245,21 +245,18 @@ function CvListPage() {
     }
   };
 
-  const handleCopyShareLink = async (kind: "cv" | "portfolio" = "cv") => {
+  const handleCopyShareLink = async () => {
     if (!shareCv?.share_token) return;
-    const link =
-      kind === "portfolio"
-        ? publicCvUrl("portfolio", shareCv.share_token)
-        : publicCvUrl("share", shareCv.share_token);
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(publicCvUrl("share", shareCv.share_token));
     } catch {
+      shareInputRef.current?.select();
       toast.error("Salin tautan dari kolom alamat di dialog.");
       return;
     }
-    setCopiedLink(kind);
-    toast.success(kind === "portfolio" ? "Link portfolio disalin!" : "Link CV disalin!");
-    setTimeout(() => setCopiedLink(null), 2000);
+    setCopiedLink(true);
+    toast.success("Link CV disalin!");
+    setTimeout(() => setCopiedLink(false), 2000);
   };
 
   const confirmDelete = async () => {
@@ -706,17 +703,17 @@ function CvListPage() {
         open={showShareDialog}
         onOpenChange={(open) => {
           setShowShareDialog(open);
-          if (!open) setCopiedLink(null);
+          if (!open) setCopiedLink(false);
         }}
       >
         <DialogContent className="rounded-2xl sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg">
               <Share2 aria-hidden="true" className="h-5 w-5 text-green-700" />
-              Link CV dan portfolio siap dibagikan
+              Tautan CV siap dibagikan
             </DialogTitle>
             <DialogDescription className="text-sm">
-              Pilih link CV-only atau portfolio publik untuk <strong>{shareCv?.title}</strong>.
+              Salin tautan CV untuk <strong>{shareCv?.title}</strong>.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -734,41 +731,14 @@ function CvListPage() {
                 <Button
                   size="sm"
                   className="h-10 shrink-0 gap-1.5 bg-green-700 font-bold text-white hover:bg-green-800"
-                  onClick={() => handleCopyShareLink("cv")}
+                  onClick={handleCopyShareLink}
                 >
-                  {copiedLink === "cv" ? (
+                  {copiedLink ? (
                     <Check className="h-4 w-4" />
                   ) : (
                     <Copy className="h-4 w-4" />
                   )}
-                  {copiedLink === "cv" ? "Tersalin" : "Salin"}
-                </Button>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-gray-600">
-                Portfolio publik
-              </p>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <Input
-                  readOnly
-                  value={publicCvUrl("portfolio", shareCv?.share_token || "")}
-                  aria-label="Link portfolio publik"
-                  className="h-10 font-mono text-sm"
-                  onClick={(e) => (e.target as HTMLInputElement).select()}
-                />
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-10 shrink-0 gap-1.5"
-                  onClick={() => handleCopyShareLink("portfolio")}
-                >
-                  {copiedLink === "portfolio" ? (
-                    <Check className="h-4 w-4" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                  {copiedLink === "portfolio" ? "Tersalin" : "Salin"}
+                  {copiedLink ? "Tersalin" : "Salin"}
                 </Button>
               </div>
             </div>
@@ -780,20 +750,6 @@ function CvListPage() {
                   cvId={shareCv?.id}
                   size="sm"
                 />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-1"
-                  onClick={() =>
-                    window.open(
-                      publicCvUrl("portfolio", shareCv?.share_token || ""),
-                      "_blank",
-                    )
-                  }
-                >
-                  <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-                  Buka Portfolio
-                </Button>
               </div>
             </div>
           </div>

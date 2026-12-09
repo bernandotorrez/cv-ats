@@ -538,7 +538,7 @@ function DashboardPage() {
       icon: FileSearch,
       label: "Job Match",
       used: jobMatchUsageCount,
-      max: tierQuotas?.quota_ai_job_match ?? (tier === "free" ? 0 : tier === "starter" ? 20 : 100),
+      max: tierQuotas?.quota_ai_job_match ?? limits.maxAiJobMatch,
       color: "bg-lime-500/10 text-lime-700",
       visible: true,
     },
@@ -546,7 +546,7 @@ function DashboardPage() {
       icon: RefreshCw,
       label: "Tailor CV",
       used: tailorCvUsageCount,
-      max: tierQuotas?.quota_ai_tailor_cv ?? (tier === "pro" ? 30 : 0),
+      max: tierQuotas?.quota_ai_tailor_cv ?? limits.maxTailorCv,
       color: "bg-cyan-500/10 text-cyan-700",
       visible: true,
     },
@@ -562,15 +562,7 @@ function DashboardPage() {
       icon: FileCheck,
       label: "Cover Letter",
       used: coverLetterUsageCount,
-      max:
-        tierQuotas?.quota_ai_cover_letter ??
-        (tierQuotas?.enable_cover_letter
-          ? tier === "free"
-            ? 1
-            : tier === "starter"
-              ? 10
-              : null
-          : 0),
+      max: tierQuotas?.quota_ai_cover_letter ?? limits.maxCoverLetter,
       color: "bg-teal-500/10 text-teal-600",
       visible: tierQuotas?.enable_cover_letter ?? limits.canCoverLetter,
     },
@@ -578,9 +570,7 @@ function DashboardPage() {
       icon: Target,
       label: "CV Review",
       used: cvReviewUsageCount,
-      max:
-        tierQuotas?.quota_cv_review ??
-        (tierQuotas?.enable_cv_review ? (tier === "starter" ? 10 : null) : 0),
+      max: tierQuotas?.quota_cv_review ?? limits.maxCvReview,
       color: "bg-rose-500/10 text-rose-600",
       visible: tierQuotas?.enable_cv_review ?? limits.enableCvReview,
     },
@@ -588,15 +578,7 @@ function DashboardPage() {
       icon: Key,
       label: "Keyword Extract",
       used: keywordExtractUsageCount,
-      max:
-        tierQuotas?.quota_ai_keyword_extract ??
-        (tierQuotas?.enable_keyword_extractor
-          ? tier === "free"
-            ? 2
-            : tier === "starter"
-              ? 20
-              : null
-          : 0),
+      max: tierQuotas?.quota_ai_keyword_extract ?? limits.maxKeywordExtract,
       color: "bg-blue-500/10 text-blue-600",
       visible: tierQuotas?.enable_keyword_extractor ?? limits.canKeywordExtract,
     },
@@ -612,7 +594,7 @@ function DashboardPage() {
       icon: MessageSquare,
       label: "AI Chat",
       used: chatUsageCount,
-      max: tierQuotas?.quota_ai_chat ?? (tier === "free" ? 5 : tier === "starter" ? 50 : null),
+      max: tierQuotas?.quota_ai_chat ?? limits.maxAiChat,
       color: "bg-cyan-500/10 text-cyan-600",
       visible: true,
     },

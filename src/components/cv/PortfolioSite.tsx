@@ -36,7 +36,13 @@ type Props = {
   title: string;
   projects: PortfolioProject[];
   templateId: TemplateId;
-  publication?: { token: string; updated: string; cvId: string; userId: string | null };
+  publication?: {
+    token: string;
+    cvShareToken?: string | null;
+    updated: string;
+    cvId: string;
+    userId: string | null;
+  };
 };
 
 export function PortfolioSite({ cvData, title, templateId, projects, publication }: Props) {
@@ -99,9 +105,11 @@ export function PortfolioSite({ cvData, title, templateId, projects, publication
             <nav aria-label="Bagian portofolio">
               {featuredProjects.length > 0 && <a href="#karya">Karya</a>}
               {contactLinks.length > 0 && <a href="#kontak">Kontak</a>}
-              <Link to="/share/$token" params={{ token: publication.token }}>
-                CV lengkap <ArrowUpRight aria-hidden="true" />
-              </Link>
+              {publication.cvShareToken && (
+                <Link to="/share/$token" params={{ token: publication.cvShareToken }}>
+                  CV lengkap <ArrowUpRight aria-hidden="true" />
+                </Link>
+              )}
             </nav>
           </div>
         </header>
