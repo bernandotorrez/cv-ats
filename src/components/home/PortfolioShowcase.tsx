@@ -324,7 +324,14 @@ function PortfolioMockup({ theme }: { theme: PortfolioTheme }) {
   );
 }
 
-export function PortfolioShowcase() {
+interface PortfolioShowcaseProps {
+  /** Sembunyikan daftar 4 manfaat (mis. di /fitur, yang sudah merinci fiturnya di kartu). */
+  showBenefits?: boolean;
+  /** Latar section; sesuaikan dengan section di atas & bawahnya. */
+  tone?: "gray" | "white";
+}
+
+export function PortfolioShowcase({ showBenefits = true, tone = "gray" }: PortfolioShowcaseProps) {
   const [theme, setTheme] = useState<PortfolioTheme>("hutan");
   const active = PORTFOLIO_THEMES.find((item) => item.id === theme)!;
 
@@ -332,7 +339,10 @@ export function PortfolioShowcase() {
     <section
       id="portofolio"
       aria-labelledby="portfolio-heading"
-      className="relative overflow-hidden bg-gray-50 py-20 lg:py-28"
+      className={cn(
+        "relative overflow-hidden py-20 lg:py-28",
+        tone === "gray" ? "bg-gray-50" : "bg-white",
+      )}
     >
       <div
         aria-hidden="true"
@@ -398,21 +408,25 @@ export function PortfolioShowcase() {
         </div>
 
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-          <ul className="grid lg:mt-8 grid gap-5 sm:grid-cols-2">
-            {BENEFITS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-green-100 text-green-800">
-                  <Icon aria-hidden="true" className="size-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-bold text-gray-950">{title}</span>
-                  <span className="mt-0.5 block text-sm leading-relaxed text-gray-600">{text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          {showBenefits && (
+            <ul className="grid gap-5 sm:grid-cols-2 lg:mt-8">
+              {BENEFITS.map(({ icon: Icon, title, text }) => (
+                <li key={title} className="flex gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-green-100 text-green-800">
+                    <Icon aria-hidden="true" className="size-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-bold text-gray-950">{title}</span>
+                    <span className="mt-0.5 block text-sm leading-relaxed text-gray-600">
+                      {text}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
 
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <div className={cn("flex flex-col gap-3 sm:flex-row", showBenefits ? "mt-9" : "mt-8")}>
             <Button
               asChild
               size="lg"

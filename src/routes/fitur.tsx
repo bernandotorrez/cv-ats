@@ -8,7 +8,10 @@ import {
   FileText,
   GitCompare,
   Languages,
+  Link2,
   Mic,
+  Palette,
+  PencilLine,
   RefreshCw,
   Share2,
   ShieldCheck,
@@ -21,6 +24,7 @@ import {
   Wand2,
 } from "lucide-react";
 
+import { PortfolioShowcase } from "@/components/home/PortfolioShowcase";
 import { buildSeo } from "@/lib/seo";
 import {
   CheckItem,
@@ -38,10 +42,10 @@ export const Route = createFileRoute("/fitur")({
     buildSeo({
       title: "Fitur CV Pintar - AI CV Builder untuk Lolos ATS",
       description:
-        "Semua fitur CV Pintar untuk membuat CV ATS friendly: template profesional, AI Indonesia dan Inggris, scoring CV, review HR Expert, interview AI, dan export PDF.",
+        "Semua fitur CV Pintar untuk membuat CV ATS friendly: template profesional, AI Indonesia dan Inggris, scoring CV, review HR Expert, interview AI, portofolio online, dan export PDF.",
       path: "/fitur",
       keywords:
-        "fitur cv builder, ai cv indonesia, scoring cv ats, review cv hr expert, simulasi wawancara ai, cover letter ai",
+        "fitur cv builder, ai cv indonesia, scoring cv ats, review cv hr expert, simulasi wawancara ai, cover letter ai, portofolio online",
     }),
   component: FiturPage,
 });
@@ -170,15 +174,53 @@ const featureGroups: {
         desc: "Bandingkan dua versi CV untuk melihat mana yang lebih kuat sebelum dikirim.",
       },
       {
+        icon: ShieldCheck,
+        name: "Privasi Dijaga",
+        desc: "Data CV tetap milik kamu, aksesnya dibatasi, dan tidak dijual ke pihak ketiga.",
+      },
+    ],
+  },
+  {
+    id: "tampil",
+    step: "04",
+    title: "Tampil di depan rekruter",
+    desc: "Pamerkan karya dalam satu tautan, dengan privasi tetap di tanganmu.",
+    items: [
+      {
         icon: Share2,
-        name: "Portfolio / Share Page",
-        desc: "Bagikan portfolio publik berisi profil, skill, pengalaman, kontak, dan preview CV yang bisa dicetak.",
+        name: "Situs Portofolio dari CV-mu",
+        desc: "Foto, bio, kontak, dan total pengalaman terisi otomatis dari CV. Tambahkan karya lengkap dengan peran, tahun, dan tag.",
+        plan: "Starter",
+        isNew: true,
+      },
+      {
+        icon: Palette,
+        name: "6 Desain Portofolio",
+        desc: "Dari editorial klasik, minimalis, dan mode gelap sampai neobrutalism. Ganti desain kapan saja tanpa mengulang.",
+        isNew: true,
+      },
+      {
+        icon: Link2,
+        name: "Tautan dengan Namamu",
+        desc: "Alamat portofolio memuat namamu, siap ditempel di CV, LinkedIn, atau dibagikan lewat WhatsApp.",
         isNew: true,
       },
       {
         icon: ShieldCheck,
-        name: "Privasi Dijaga",
-        desc: "Data CV tetap milik kamu, aksesnya dibatasi, dan tidak dijual ke pihak ketiga.",
+        name: "Pilih Data yang Tampil",
+        desc: "Sakelar per data: sembunyikan nomor HP, email, atau bagian lain. Data yang dimatikan tidak dikirim ke situs.",
+        isNew: true,
+      },
+      {
+        icon: FileSearch,
+        name: "Tampil di Google (Opsional)",
+        desc: "Mati secara default sesuai UU Pelindungan Data Pribadi. Kamu sendiri yang memutuskan apakah portofolio boleh diindeks mesin pencari.",
+        isNew: true,
+      },
+      {
+        icon: PencilLine,
+        name: "Kelola Karya dengan Mudah",
+        desc: "Simpan otomatis, atur urutan karya, urungkan hapus, dan pantau panel kesiapan situs.",
       },
     ],
   },
@@ -223,8 +265,8 @@ function FiturPage() {
         }
         desc={
           <>
-            Template ATS, AI bilingual, scoring, review HR, dan tools lamaran kerja dalam satu alur
-            yang sederhana.{" "}
+            Template ATS, AI bilingual, scoring, review HR, portofolio online, dan tools lamaran
+            kerja dalam satu alur yang sederhana.{" "}
             <strong className="font-semibold text-gray-900">Tidak ramai. Langsung membantu.</strong>
           </>
         }
@@ -425,6 +467,9 @@ function FiturPage() {
           </div>
         </div>
       </section>
+
+      {/* Portofolio online: hook, contoh situs, CTA */}
+      <PortfolioShowcase showBenefits={false} />
 
       <CtaBanner
         title="Mulai dari satu CV. Lanjutkan sampai interview."
