@@ -1315,7 +1315,8 @@
 }
 
 /* ───────────── Editor portofolio ───────────── */
-.portfolio-editor :is(button, input),
+/* Sakelar (role="switch") punya ukuran sendiri; area kliknya diperluas oleh label di barisnya. */
+.portfolio-editor :is(button:not([role="switch"]), input),
 .portfolio-share-dialog button,
 .portfolio-preview > button {
   min-height: 44px;
@@ -1337,7 +1338,7 @@
 .portfolio-editor summary::-webkit-details-marker {
   display: none;
 }
-.portfolio-editor button {
+.portfolio-editor button:not([role="switch"]) {
   max-width: 100%;
   white-space: normal;
   height: auto;
