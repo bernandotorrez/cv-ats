@@ -63,6 +63,7 @@ import { Route as AuthenticatedAdminAbuseRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin/analytics'
 import { Route as AuthenticatedAdminJobsRouteImport } from './routes/_authenticated/admin/jobs'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin/payments'
+import { Route as AuthenticatedAdminPortfoliosRouteImport } from './routes/_authenticated/admin/portfolios'
 import { Route as AuthenticatedAdminTemplatesRouteImport } from './routes/_authenticated/admin/templates'
 import { Route as AuthenticatedAdminTryoutRouteImport } from './routes/_authenticated/admin/tryout'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
@@ -360,6 +361,12 @@ const AuthenticatedAdminPaymentsRoute =
     path: '/payments',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminPortfoliosRoute =
+  AuthenticatedAdminPortfoliosRouteImport.update({
+    id: '/portfolios',
+    path: '/portfolios',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminTemplatesRoute =
   AuthenticatedAdminTemplatesRouteImport.update({
     id: '/templates',
@@ -548,6 +555,7 @@ export interface FileRoutesByFullPath {
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/jobs': typeof AuthenticatedAdminJobsRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
+  '/admin/portfolios': typeof AuthenticatedAdminPortfoliosRoute
   '/admin/templates': typeof AuthenticatedAdminTemplatesRoute
   '/admin/tryout': typeof AuthenticatedAdminTryoutRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -626,6 +634,7 @@ export interface FileRoutesByTo {
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/jobs': typeof AuthenticatedAdminJobsRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
+  '/admin/portfolios': typeof AuthenticatedAdminPortfoliosRoute
   '/admin/templates': typeof AuthenticatedAdminTemplatesRoute
   '/admin/tryout': typeof AuthenticatedAdminTryoutRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -707,6 +716,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/jobs': typeof AuthenticatedAdminJobsRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
+  '/_authenticated/admin/portfolios': typeof AuthenticatedAdminPortfoliosRoute
   '/_authenticated/admin/templates': typeof AuthenticatedAdminTemplatesRoute
   '/_authenticated/admin/tryout': typeof AuthenticatedAdminTryoutRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -788,6 +798,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/jobs'
     | '/admin/payments'
+    | '/admin/portfolios'
     | '/admin/templates'
     | '/admin/tryout'
     | '/admin/users'
@@ -866,6 +877,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/jobs'
     | '/admin/payments'
+    | '/admin/portfolios'
     | '/admin/templates'
     | '/admin/tryout'
     | '/admin/users'
@@ -946,6 +958,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/jobs'
     | '/_authenticated/admin/payments'
+    | '/_authenticated/admin/portfolios'
     | '/_authenticated/admin/templates'
     | '/_authenticated/admin/tryout'
     | '/_authenticated/admin/users'
@@ -1394,6 +1407,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPaymentsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/portfolios': {
+      id: '/_authenticated/admin/portfolios'
+      path: '/portfolios'
+      fullPath: '/admin/portfolios'
+      preLoaderRoute: typeof AuthenticatedAdminPortfoliosRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/templates': {
       id: '/_authenticated/admin/templates'
       path: '/templates'
@@ -1570,6 +1590,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAnalyticsRoute: typeof AuthenticatedAdminAnalyticsRoute
   AuthenticatedAdminJobsRoute: typeof AuthenticatedAdminJobsRoute
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
+  AuthenticatedAdminPortfoliosRoute: typeof AuthenticatedAdminPortfoliosRoute
   AuthenticatedAdminTemplatesRoute: typeof AuthenticatedAdminTemplatesRoute
   AuthenticatedAdminTryoutRoute: typeof AuthenticatedAdminTryoutRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
@@ -1581,6 +1602,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAnalyticsRoute: AuthenticatedAdminAnalyticsRoute,
   AuthenticatedAdminJobsRoute: AuthenticatedAdminJobsRoute,
   AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRoute,
+  AuthenticatedAdminPortfoliosRoute: AuthenticatedAdminPortfoliosRoute,
   AuthenticatedAdminTemplatesRoute: AuthenticatedAdminTemplatesRoute,
   AuthenticatedAdminTryoutRoute: AuthenticatedAdminTryoutRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, FileText, Loader2 } from "lucide-react";
+import { ArrowLeft, FileText, Globe, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -10,8 +10,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { supabase } from "@/integrations/supabase/client";
+import { AdminPortfolioPreview } from "@/components/admin/AdminPortfolioPreview";
 import { CvPreview } from "@/components/cv/CvPreview";
+import { callAdminUsers, hasPortfolio, type AdminCvFull } from "@/lib/admin-users-api";
 import { TEMPLATES, emptyCv, type CvData, type TemplateId } from "@/lib/cv-types";
 
 interface CvSummary {
@@ -22,12 +23,11 @@ interface CvSummary {
   status: string;
   created_at: string;
   updated_at: string;
+  portfolio_published?: boolean;
+  portfolio_project_count?: number;
 }
 
-interface CvFull extends CvSummary {
-  user_id: string;
-  data: unknown;
-}
+type ViewMode = "cv" | "portfolio";
 
 interface Props {
   user: { id: string; full_name?: string; email?: string } | null;
@@ -35,21 +35,6 @@ interface Props {
 }
 
 const VALID_TEMPLATE_IDS = new Set<string>(TEMPLATES.map((t) => t.id));
-
-async function callAdminUsers<T>(params: Record<string, string>): Promise<T> {
-  const { data: sessionData } = await supabase.auth.getSession();
-  const token = sessionData.session?.access_token;
-  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-  if (!token || !supabaseUrl) throw new Error("Session admin tidak valid. Silakan login ulang.");
-
-  const response = await fetch(
-    `${supabaseUrl}/functions/v1/admin-users?${new URLSearchParams(params)}`,
-    { method: "GET", headers: { Authorization: `Bearer ${token}` } },
-  );
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok || body.error) throw new Error(body.error || "Gagal memuat data CV");
-  return body as T;
-}
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString("id-ID", {
@@ -64,7 +49,8 @@ function formatDate(value: string) {
 export function UserCvViewer({ user, onClose }: Props) {
   const [cvs, setCvs] = useState<CvSummary[]>([]);
   const [listLoading, setListLoading] = useState(false);
-  const [selected, setSelected] = useState<CvFull | null>(null);
+  const [selected, setSelected] = useState<AdminCvFull | null>(null);
+  const [mode, setMode] = useState<ViewMode>("cv");
   const [detailLoading, setDetailLoading] = useState(false);
 
   const userId = user?.id;
@@ -92,11 +78,12 @@ export function UserCvViewer({ user, onClose }: Props) {
     };
   }, [userId]);
 
-  const openCv = useCallback(async (cvId: string) => {
+  const openCv = useCallback(async (cvId: string, view: ViewMode = "cv") => {
     setDetailLoading(true);
     try {
-      const res = await callAdminUsers<{ cv: CvFull }>({ cvId });
+      const res = await callAdminUsers<{ cv: AdminCvFull }>({ cvId });
       setSelected(res.cv);
+      setMode(view);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Gagal memuat CV");
     } finally {
@@ -116,10 +103,16 @@ export function UserCvViewer({ user, onClose }: Props) {
 
   return (
     <Dialog open={!!user} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl w-[95vw] p-4 sm:p-6">
+      <DialogContent
+        className={`max-h-[90vh] w-[95vw] overflow-y-auto p-4 sm:p-6 ${
+          selected && mode === "portfolio" ? "sm:max-w-6xl" : "sm:max-w-3xl"
+        }`}
+      >
         <DialogHeader>
           <DialogTitle>
-            {selected ? selected.title || "CV tanpa judul" : `CV — ${label}`}
+            {selected
+              ? `${mode === "portfolio" ? "Portofolio" : "CV"}: ${selected.title || "tanpa judul"}`
+              : `CV — ${label}`}
           </DialogTitle>
           <DialogDescription>
             {selected
@@ -130,19 +123,58 @@ export function UserCvViewer({ user, onClose }: Props) {
 
         {selected ? (
           <div className="space-y-3">
-            <Button variant="outline" size="sm" className="gap-1" onClick={() => setSelected(null)}>
-              <ArrowLeft className="h-4 w-4" /> Kembali ke daftar
-            </Button>
-            <div className="overflow-x-auto rounded-lg border bg-muted/30 p-2 sm:p-4">
-              <div className="mx-auto" style={{ width: "fit-content" }}>
-                <CvPreview
-                  data={cvData}
-                  template={templateId}
-                  scale={0.6}
-                  language={selected.language ?? "id"}
-                />
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1"
+                onClick={() => setSelected(null)}
+              >
+                <ArrowLeft className="h-4 w-4" /> Kembali ke daftar
+              </Button>
+              {hasPortfolio({
+                portfolio_published: selected.portfolio_published,
+                portfolio_project_count: Array.isArray(selected.portfolio_projects)
+                  ? selected.portfolio_projects.length
+                  : 0,
+              }) && (
+                <div
+                  role="group"
+                  aria-label="Tampilan"
+                  className="inline-flex rounded-lg border p-0.5"
+                >
+                  {(["cv", "portfolio"] as const).map((view) => (
+                    <button
+                      key={view}
+                      type="button"
+                      aria-pressed={mode === view}
+                      onClick={() => setMode(view)}
+                      className={`min-h-8 rounded-md px-3 text-xs font-semibold ${
+                        mode === view
+                          ? "bg-primary text-primary-foreground"
+                          : "text-muted-foreground"
+                      }`}
+                    >
+                      {view === "cv" ? "CV" : "Portofolio"}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
+            {mode === "portfolio" ? (
+              <AdminPortfolioPreview cv={selected} />
+            ) : (
+              <div className="overflow-x-auto rounded-lg border bg-muted/30 p-2 sm:p-4">
+                <div className="mx-auto" style={{ width: "fit-content" }}>
+                  <CvPreview
+                    data={cvData}
+                    template={templateId}
+                    scale={0.6}
+                    language={selected.language ?? "id"}
+                  />
+                </div>
+              </div>
+            )}
           </div>
         ) : listLoading ? (
           <div className="flex justify-center py-10">
@@ -168,16 +200,38 @@ export function UserCvViewer({ user, onClose }: Props) {
                     </Badge>
                     <span>{(cv.language ?? "id").toUpperCase()}</span>
                     <span>Diperbarui {formatDate(cv.updated_at)}</span>
+                    {hasPortfolio(cv) && (
+                      <Badge
+                        variant={cv.portfolio_published ? "default" : "secondary"}
+                        className="text-xs"
+                      >
+                        Portofolio {cv.portfolio_published ? "terbit" : "draf"} ·{" "}
+                        {cv.portfolio_project_count ?? 0} karya
+                      </Badge>
+                    )}
                   </div>
                 </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={detailLoading}
-                  onClick={() => openCv(cv.id)}
-                >
-                  {detailLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Lihat"}
-                </Button>
+                <div className="flex shrink-0 gap-2">
+                  {hasPortfolio(cv) && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="gap-1"
+                      disabled={detailLoading}
+                      onClick={() => openCv(cv.id, "portfolio")}
+                    >
+                      <Globe className="h-4 w-4" /> Portofolio
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={detailLoading}
+                    onClick={() => openCv(cv.id)}
+                  >
+                    {detailLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Lihat CV"}
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>

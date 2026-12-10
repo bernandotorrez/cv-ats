@@ -114,7 +114,9 @@ Deno.serve(async (req: Request) => {
       if (!isUuid(cvIdParam)) throw new BadRequestError("CV ID tidak valid");
       const { data: cv, error: cvError } = await admin
         .from("cvs")
-        .select("id, user_id, title, template_id, language, status, data, created_at, updated_at")
+        .select(
+          "id, user_id, title, template_id, language, status, data, created_at, updated_at, portfolio_projects, portfolio_theme, portfolio_published, portfolio_token, portfolio_searchable, portfolio_hidden_fields",
+        )
         .eq("id", cvIdParam)
         .maybeSingle();
       if (cvError) throw cvError;
@@ -123,18 +125,57 @@ Deno.serve(async (req: Request) => {
       return json(req, { cv });
     }
 
+    // GET ?portfolios=1&page=&perPage=&search=&status= — daftar portofolio semua user.
+    if (url.searchParams.get("portfolios") === "1") {
+      const page = clampNumber(Number(url.searchParams.get("page") || "1"), 1, 10000);
+      const perPage = clampNumber(Number(url.searchParams.get("perPage") || "20"), 1, 100);
+      const search = (url.searchParams.get("search") || "").trim().slice(0, 100);
+      const statusParam = (url.searchParams.get("status") || "all").trim();
+      const status = ["all", "published", "draft", "searchable"].includes(statusParam)
+        ? statusParam
+        : "all";
+      const { data: rows, error: listError } = await admin.rpc("admin_list_portfolios", {
+        p_search: search,
+        p_status: status,
+        p_limit: perPage,
+        p_offset: (page - 1) * perPage,
+      });
+      if (listError) throw listError;
+      const list = (rows || []) as Array<Record<string, unknown> & { total_count?: number }>;
+      const total = Number(list[0]?.total_count ?? 0);
+      return json(req, {
+        portfolios: list.map(({ total_count: _total, ...row }) => row),
+        pagination: {
+          page,
+          pageSize: perPage,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / perPage)),
+        },
+      });
+    }
+
     // GET ?userId=<uuid>&cvs=1 — daftar CV milik satu user (tanpa isi data).
     if (url.searchParams.get("cvs") === "1") {
       const targetUserId = (url.searchParams.get("userId") || "").trim();
       if (!isUuid(targetUserId)) throw new BadRequestError("User ID tidak valid");
       const { data: cvs, error: cvsError } = await admin
         .from("cvs")
-        .select("id, title, template_id, language, status, created_at, updated_at")
+        .select(
+          "id, title, template_id, language, status, created_at, updated_at, portfolio_published, portfolio_projects",
+        )
         .eq("user_id", targetUserId)
         .order("updated_at", { ascending: false })
         .limit(200);
       if (cvsError) throw cvsError;
-      return json(req, { cvs: cvs || [] });
+      // Kirim jumlah karya saja, bukan isinya, agar daftar tetap ringan.
+      return json(req, {
+        cvs: (cvs || []).map(({ portfolio_projects, ...cv }) => ({
+          ...cv,
+          portfolio_project_count: Array.isArray(portfolio_projects)
+            ? portfolio_projects.length
+            : 0,
+        })),
+      });
     }
 
     const page = clampNumber(Number(url.searchParams.get("page") || "1"), 1, 10000);

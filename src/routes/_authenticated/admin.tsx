@@ -24,6 +24,7 @@ import {
   Menu,
   Receipt,
   ShieldAlert,
+  Globe,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -36,6 +37,7 @@ const NAV_ITEMS = [
   { to: "/admin/users" as const, icon: Users, label: "Users" },
   { to: "/admin/payments" as const, icon: Receipt, label: "Pembayaran" },
   { to: "/admin/abuse" as const, icon: ShieldAlert, label: "Akun Ganda" },
+  { to: "/admin/portfolios" as const, icon: Globe, label: "Portofolio" },
   { to: "/admin/templates" as const, icon: Palette, label: "Templates" },
   { to: "/admin/jobs" as const, icon: BriefcaseBusiness, label: "Lowongan" },
   { to: "/admin/tryout" as const, icon: Trophy, label: "Tryout" },
