@@ -16,27 +16,16 @@ import {
   Play,
   Sparkles,
   Trophy,
-  X,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { PortfolioSite } from "@/components/cv/PortfolioSite";
+import { PortfolioExampleDialog } from "@/components/cv/PortfolioExampleDialog";
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   type CarouselApi,
 } from "@/components/ui/carousel";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogClose,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { emptyCv, type CvData } from "@/lib/cv-types";
-import { PORTFOLIO_THEMES, readPortfolioProjects, type PortfolioTheme } from "@/lib/portfolio";
+import { PORTFOLIO_THEMES } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
 
 const SLIDES = ["Portofolio", "Tryout SKD"] as const;
@@ -240,174 +229,18 @@ function PortfolioThumb() {
 
 /* ─────────────── Dialog contoh portofolio (situs asli, data contoh) ─────────────── */
 
-const EXAMPLE_CV = {
-  ...emptyCv,
-  personal: {
-    ...emptyCv.personal,
-    fullName: "Sari Wulandari",
-    headline: "Product Designer · UI/UX",
-    location: "Bandung, Jawa Barat",
-    email: "sari.wulandari@email.com",
-    phone: "0812-3456-7890",
-    linkedin: "linkedin.com/in/sariwulandari",
-    photoUrl: "/mentor-female.webp",
-    summary:
-      "Desainer produk dengan 5 tahun pengalaman membangun aplikasi untuk UMKM dan fintech. Saya senang mengubah alur yang rumit jadi sederhana, lalu membuktikannya lewat data dan riset pengguna.",
-  },
-  experiences: [
-    {
-      id: "e1",
-      company: "PT Kasir Nusantara",
-      position: "Senior Product Designer",
-      location: "Bandung",
-      startDate: "Mar 2022",
-      endDate: "",
-      current: true,
-      description:
-        "- Memimpin redesain aplikasi kasir untuk 20 rb+ UMKM\n- Membangun design system dengan 120+ komponen",
-    },
-    {
-      id: "e2",
-      company: "Kawanua Fintech",
-      position: "UI/UX Designer",
-      location: "Jakarta",
-      startDate: "Jan 2020",
-      endDate: "Feb 2022",
-      current: false,
-      description: "- Merancang onboarding e-KYC dengan tingkat penyelesaian 87%",
-    },
-    {
-      id: "e3",
-      company: "Studio Rupa",
-      position: "Junior Designer",
-      location: "Bandung",
-      startDate: "Jul 2019",
-      endDate: "Des 2019",
-      current: false,
-      description: "",
-    },
-  ],
-  educations: [
-    {
-      id: "d1",
-      school: "Institut Teknologi Bandung",
-      degree: "S1",
-      field: "Desain Produk",
-      startDate: "2015",
-      endDate: "2019",
-    },
-  ],
-  skills: [
-    { id: "s1", name: "Figma", level: "Expert" },
-    { id: "s2", name: "Riset pengguna", level: "Advanced" },
-    { id: "s3", name: "Design system", level: "Advanced" },
-    { id: "s4", name: "Prototyping", level: "Expert" },
-  ],
-  languages: [
-    { id: "l1", name: "Indonesia", level: "Native" },
-    { id: "l2", name: "Inggris", level: "Profesional" },
-  ],
-} as CvData;
-
-const EXAMPLE_PROJECTS = readPortfolioProjects([
-  {
-    id: "p1",
-    title: "Redesain aplikasi kasir UMKM",
-    description:
-      "Menyederhanakan alur pembayaran dari 6 langkah jadi 3. Waktu transaksi rata-rata turun 40% setelah rilis.",
-    url: "https://www.behance.net",
-    role: "Lead UI Designer",
-    year: "2025",
-    tags: ["Figma", "Riset pengguna", "Usability test"],
-  },
-  {
-    id: "p2",
-    title: "Onboarding e-KYC fintech",
-    description: "Alur verifikasi identitas yang diselesaikan 87% pengguna baru.",
-    url: "",
-    role: "UI/UX Designer",
-    year: "2023",
-    tags: ["Mobile", "Prototyping"],
-  },
-  {
-    id: "p3",
-    title: "Design system Kasir Nusantara",
-    description: "120+ komponen yang dipakai 4 tim produk, mempercepat rilis fitur baru.",
-    url: "",
-    role: "Design System",
-    year: "2024",
-    tags: ["Figma", "Dokumentasi"],
-  },
-]);
-
 function ExampleDialog() {
-  const [theme, setTheme] = useState<PortfolioTheme>("hutan");
   return (
-    <Dialog>
-      <DialogTrigger asChild>
+    <PortfolioExampleDialog
+      trigger={
         <button
           type="button"
           className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/30 px-3 text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#103f35] sm:gap-2 sm:px-4"
         >
           <Eye aria-hidden="true" className="size-4" /> Lihat contoh
         </button>
-      </DialogTrigger>
-      <DialogContent className="portfolio-preview portfolio-example max-h-[90dvh] w-[96vw] max-w-6xl gap-0 overflow-y-auto rounded-xl p-0 data-[state=closed]:animate-none data-[state=open]:animate-none">
-        <DialogHeader className="sticky top-0 z-10 space-y-3 border-b bg-white p-4 text-left">
-          <DialogClose
-            aria-label="Tutup contoh"
-            className="absolute right-3 top-3 grid size-11 place-items-center rounded-full text-gray-700 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <X aria-hidden="true" className="size-5" />
-          </DialogClose>
-          <div className="pr-12">
-            <DialogTitle>Contoh portofolio</DialogTitle>
-            <DialogDescription>
-              Seperti inilah situs yang dilihat rekruter. Coba ganti desainnya.
-            </DialogDescription>
-          </div>
-          <div role="radiogroup" aria-label="Desain contoh" className="flex flex-wrap gap-2">
-            {PORTFOLIO_THEMES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="radio"
-                aria-checked={theme === item.id}
-                onClick={() => setTheme(item.id)}
-                className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                  theme === item.id
-                    ? "border-green-800 bg-green-50 text-green-950"
-                    : "border-gray-200 text-gray-700 hover:border-gray-400",
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className="size-4 rounded-full ring-1 ring-black/10"
-                  style={{
-                    background: `linear-gradient(135deg, ${item.colors[0]} 50%, ${item.colors[1]} 50%)`,
-                  }}
-                />
-                {item.name}
-              </button>
-            ))}
-            <Link
-              to="/portofolio"
-              className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary/90"
-            >
-              Buat punyaku <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-          </div>
-        </DialogHeader>
-        <PortfolioSite
-          cvData={EXAMPLE_CV}
-          title="Contoh"
-          templateId="jakarta"
-          theme={theme}
-          projects={EXAMPLE_PROJECTS}
-        />
-      </DialogContent>
-    </Dialog>
+      }
+    />
   );
 }
 

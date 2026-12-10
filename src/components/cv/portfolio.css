@@ -1344,7 +1344,3 @@
   height: auto;
   padding-block: 0.5rem;
 }
-/* Dialog contoh di dashboard punya tombol tutup sendiri di header yang menempel. */
-.portfolio-preview.portfolio-example > button:last-child {
-  display: none;
-}

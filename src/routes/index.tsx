@@ -44,6 +44,7 @@ import { Button } from "@/components/ui/button";
 import { buildSeo } from "@/lib/seo";
 import { TemplateGallery } from "@/components/site/TemplateGallery";
 import { AtsVsCreative } from "@/components/home/AtsVsCreative";
+import { PortfolioShowcase } from "@/components/home/PortfolioShowcase";
 import { ThreeSteps } from "@/components/home/ThreeSteps";
 import { SeoContent } from "@/components/home/SeoContent";
 import { CheckItem, Eyebrow, SectionHeader } from "@/components/site/marketing";
@@ -1170,6 +1171,9 @@ function LandingPage() {
 
       {/* ATS vs Creative */}
       <AtsVsCreative />
+
+      {/* Portofolio online: hook, contoh situs, CTA */}
+      <PortfolioShowcase />
 
       {/* Testimonials */}
       <Testimonials />
