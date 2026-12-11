@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Suspense, useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import {
   Outlet,
   Link,
@@ -22,6 +22,7 @@ import { goBackAction } from "@/components/site/error-actions";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { BenixCsWidget } from "@/components/site/BenixCsWidget";
 import { FakeBuyerCard } from "@/components/site/FakeBuyerCard";
+import { PublicFeatureBanner } from "@/components/site/PublicFeatureBanner";
 import { MetaPixelTracker } from "@/components/site/MetaPixelTracker";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth-context";
@@ -334,8 +335,24 @@ function CanonicalUpdater() {
 function ScrollToTop() {
   const { location } = useRouterState();
   useEffect(() => {
+    if (location.hash) {
+      const id = location.hash.replace(/^#/, "");
+      const scrollToHash = () => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth" });
+          return true;
+        }
+        return false;
+      };
+      if (!scrollToHash()) {
+        const timer = window.setTimeout(scrollToHash, 120);
+        return () => window.clearTimeout(timer);
+      }
+      return;
+    }
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
   return null;
 }
 
@@ -422,6 +439,18 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+const PROMO_EXCLUDED_PUBLIC_PREFIXES = [
+  "/login",
+  "/register",
+  "/lupa-password",
+  "/reset-password",
+  "/verify-email",
+  "/auth",
+  "/payment",
+  "/api",
+  "/demo",
+];
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const routerState = useRouterState();
@@ -452,6 +481,26 @@ function RootComponent() {
   const isAuthenticatedRoute = authenticatedRoutePrefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
+  const hasRouteErrorOrNotFound = routerState.matches.some(
+    (m) =>
+      m.status === "notFound" ||
+      (m as { _notFound?: boolean })._notFound === true ||
+      m.status === "error",
+  );
+  const isExcludedPublicFlow = PROMO_EXCLUDED_PUBLIC_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+  const isEligiblePromoPage =
+    !isAuthenticatedRoute && !isSharePage && !isExcludedPublicFlow && !hasRouteErrorOrNotFound;
+
+  const [promoMounted, setPromoMounted] = useState(false);
+  const [promoDismissed, setPromoDismissed] = useState(false);
+
+  useEffect(() => {
+    setPromoMounted(true);
+  }, []);
+
+  const showPromoBanner = promoMounted && !promoDismissed && isEligiblePromoPage;
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -476,8 +525,12 @@ function RootComponent() {
         {/* Di editor CV, pojok kanan bawah dipakai widget Panduan CV. */}
         <Toaster position={isCvBuilderPage ? "top-center" : undefined} />
         <Analytics />
-        <BenixCsWidget disabled={isSharePage || isAuthenticatedRoute} hidden={isCvBuilderPage} />
-        <FakeBuyerCard disabled={isSharePage || isAuthenticatedRoute} />
+        <BenixCsWidget
+          disabled={isSharePage || isAuthenticatedRoute}
+          hidden={isCvBuilderPage || showPromoBanner}
+        />
+        <FakeBuyerCard disabled={isSharePage || isAuthenticatedRoute || showPromoBanner} />
+        <PublicFeatureBanner open={showPromoBanner} onClose={() => setPromoDismissed(true)} />
       </AuthProvider>
     </QueryClientProvider>
   );

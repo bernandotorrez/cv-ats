@@ -432,7 +432,11 @@ function FiturPage() {
       </section>
 
       {/* AI + HR */}
-      <section aria-labelledby="aihr-heading" className="py-20 lg:py-28">
+      <section
+        id="cv-review"
+        aria-labelledby="aihr-heading"
+        className="scroll-mt-20 py-20 lg:py-28"
+      >
         <div className="container-page">
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <div>
